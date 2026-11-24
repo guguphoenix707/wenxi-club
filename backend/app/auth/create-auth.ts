@@ -3,7 +3,7 @@ import { toNodeHandler } from 'better-auth/node';
 import { Pool } from 'pg';
 import type { AuthConfig } from '../config.ts';
 import { hasWeChatAuth } from '../config.ts';
-import { createLogMailer, type Mailer } from '../mail/index.ts';
+import { createMailer, type Mailer } from '../mail/index.ts';
 import { createEmailAuthPlugin } from './email-auth-plugin.ts';
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from './email.ts';
 import { allowSessionForStatus } from './session-policy.ts';
@@ -11,7 +11,7 @@ import { mapWeChatProfileToUser } from './wechat-profile.ts';
 
 export function createAuthRuntime(config: AuthConfig, dependencies: { mailer?: Mailer } = {}) {
   const pool = new Pool({ connectionString: config.databaseUrl, max: 10 });
-  const mailer = dependencies.mailer ?? createLogMailer();
+  const mailer = dependencies.mailer ?? createMailer();
   const wechatEnabled = hasWeChatAuth(config);
   const auth = betterAuth({
     appName: 'wenxi-club',

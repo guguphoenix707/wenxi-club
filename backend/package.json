@@ -13,7 +13,8 @@
   },
   "dependencies": {
     "better-auth": "1.7.14",
-    "pg": "8.23.1"
+    "pg": "8.23.1",
+    "tencentcloud-sdk-nodejs-ses": "4.1.271"
   },
   "devDependencies": {
     "@types/pg": "8.23.1"

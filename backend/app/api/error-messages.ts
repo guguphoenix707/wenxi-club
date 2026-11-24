@@ -12,6 +12,7 @@ export const API_CODE = {
 const FAILURES = {
   AUTH_NOT_CONFIGURED: { code: API_CODE.NOT_OPEN, msg: '登录服务未配置' },
   AUTH_FAILED: { code: API_CODE.SERVER, msg: '登录服务暂时不可用' },
+  OTP_SEND_FAILED: { code: API_CODE.SERVER, msg: '验证码发送失败，请稍后重试' },
   METHOD_NOT_ALLOWED: { code: API_CODE.SERVER, msg: '请求方法不支持' },
   NOT_FOUND: { code: API_CODE.SERVER, msg: '接口不存在' },
   INVALID_EMAIL: { code: API_CODE.VALIDATION, msg: '请输入有效邮箱' },

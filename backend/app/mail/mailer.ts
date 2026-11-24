@@ -14,10 +14,12 @@ export type Mailer = {
 
 export function createLogMailer(
   write: (line: string) => void = (line) => console.info(line),
+  options: { includeOtp?: boolean } = {},
 ): Mailer {
+  const includeOtp = options.includeOtp ?? process.env.NODE_ENV !== 'production';
   return {
     async sendTransactionalEmail(message) {
-      if (process.env.NODE_ENV === 'production') {
+      if (!includeOtp) {
         write(`[mail] ${message.templateId} -> ${message.to}`);
         return;
       }

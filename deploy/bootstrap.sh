@@ -69,6 +69,12 @@ BETTER_AUTH_SECRET=${auth_secret}
 BETTER_AUTH_URL=${public_origin}
 WECHAT_APP_ID=
 WECHAT_APP_SECRET=
+# 五项都填写后才通过腾讯云 SES 发验证码。生产环境留空则发信失败。
+TENCENT_SES_SECRET_ID=
+TENCENT_SES_SECRET_KEY=
+TENCENT_SES_REGION=
+TENCENT_SES_TEMPLATE_ID=
+MAIL_FROM=
 EOF
   chown "$deploy_user:$deploy_user" /srv/wenxi-club/backend/.env
   chmod 600 /srv/wenxi-club/backend/.env

@@ -42,7 +42,7 @@
 
 ### 邮箱注册
 
-发码不创建 `users`。同一邮箱 60 秒内重复发码仍返回成功，但不重复发信。已验证邮箱同样返回成功且不发信。验证码 6 位数字，5 分钟过期，最多 3 次校验。当前发信实现写日志；上线再接腾讯云 SES。
+发码不创建 `users`。同一邮箱 60 秒内重复发码仍返回成功，但不重复发信。已验证邮箱同样返回成功且不发信。验证码 6 位数字，5 分钟过期，最多 3 次校验。`TENCENT_SES_SECRET_ID`、`TENCENT_SES_SECRET_KEY`、`TENCENT_SES_REGION`、`TENCENT_SES_TEMPLATE_ID`、`MAIL_FROM` 五项都存在时，通过腾讯云 SES 发送触发类模板邮件，模板变量为 `otp`。本地一项都未配置时写日志。生产环境（`NODE_ENV=production`）未配齐，或只配置了其中一部分时，发信失败并删除刚写入的验证码，返回 `code` 50000，文案为「验证码发送失败，请稍后重试」。
 
 - `POST /api/auth/email-otp/send-verification-otp`，JSON `{"email":"...","type":"email-verification"}`。只接受 `email-verification`。成功时 `code` 为 0，`data` 为 `{"success":true}`。
 - `POST /api/auth/email/register`，JSON `{"email":"...","password":"...","otp":"..."}`。校验验证码后创建已验证用户（昵称为邮箱 `@` 前一段）、凭证账户和会话 cookie。密码 8–128 位。

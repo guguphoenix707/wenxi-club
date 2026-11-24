@@ -10,4 +10,4 @@ Node.js 24 + TypeScript，使用 node:http。dev 使用 Node 原生类型擦除�
 - 配置齐全时的 Better Auth 邮箱注册/登录（`/api/auth/*`）
 - 可选的微信网站登录
 
-登录需要 PostgreSQL，以及 `BETTER_AUTH_URL` 指向浏览器源。微信凭据可选。缺核心配置时健康检查仍可用，`/api/auth/*` 返回 `AUTH_NOT_CONFIGURED`。进程启动不执行迁移。当前验证码邮件走日志实现。
+登录需要 PostgreSQL，以及 `BETTER_AUTH_URL` 指向浏览器源。微信凭据可选。缺核心配置时健康检查仍可用，`/api/auth/*` 返回 `AUTH_NOT_CONFIGURED`。进程启动不执行迁移。验证码邮件在腾讯云 SES 五项配置齐全时发送；本地未配置时写日志。生产环境未配齐则发信失败。

@@ -31,8 +31,9 @@ const registerBodySchema = z.object({
   otp: z.string(),
 });
 
+// TODO 有必要包一层吗，使用者APIError.from('BAD_REQUEST',})  ... 不就行了;
 function authError(
-  status: 'BAD_REQUEST' | 'FORBIDDEN' | 'UNAUTHORIZED' | 'UNPROCESSABLE_ENTITY',
+  status: 'BAD_REQUEST' | 'FORBIDDEN' | 'UNAUTHORIZED' | 'UNPROCESSABLE_ENTITY' | 'INTERNAL_SERVER_ERROR',
   code: ErrorCode,
 ) {
   return APIError.from(status, { code, message: failureMessage(code) });
@@ -86,9 +87,9 @@ export function createEmailAuthPlugin(options: {
             templateId: 'email-otp',
             variables: { otp },
           });
-        } catch (error) {
+        } catch {
           await ctx.context.internalAdapter.deleteVerificationByIdentifier(identifier);
-          throw error;
+          throw authError('INTERNAL_SERVER_ERROR', 'OTP_SEND_FAILED');
         }
         return ctx.json({ success: true });
       }),

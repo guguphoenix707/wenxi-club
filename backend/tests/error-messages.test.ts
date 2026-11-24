@@ -6,6 +6,18 @@ import { createHandler } from '../app/api/handler.ts';
 import { API_CODE, failureMessage } from '../app/api/error-messages.ts';
 import { normalizeApiJson } from '../app/api/error-response.ts';
 
+test('otp send failures use the server message', () => {
+  const raw = JSON.stringify({
+    code: 'OTP_SEND_FAILED',
+    message: 'mail provider failed',
+  });
+  assert.equal(normalizeApiJson(500, raw), JSON.stringify({
+    code: API_CODE.SERVER,
+    data: null,
+    err: { msg: failureMessage('OTP_SEND_FAILED') },
+  }));
+});
+
 test('library auth errors become the business envelope', () => {
   const raw = JSON.stringify({
     code: 'INVALID_EMAIL_OR_PASSWORD',
