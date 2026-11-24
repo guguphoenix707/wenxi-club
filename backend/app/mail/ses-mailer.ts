@@ -3,7 +3,7 @@ import type { Mailer, TransactionalEmail } from './mailer.ts';
 
 const SesClient = tencentcloud.ses.v20201002.Client;
 const REQUEST_TIMEOUT_SECONDS = 10;
-const OTP_SUBJECT = '温习社验证码';
+const OTP_SUBJECT = '温习社注册验证码';
 
 export type SesMailConfig = {
   secretId: string;

@@ -3,31 +3,39 @@ import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { test } from 'node:test';
 import { createHandler } from '../app/api/handler.ts';
-import { API_CODE, failureMessage } from '../app/api/error-messages.ts';
+import { API_CODE, RATE_LIMIT_MESSAGE, SERVER_UNAVAILABLE_MESSAGE } from '../app/api/error-messages.ts';
 import { normalizeApiJson } from '../app/api/error-response.ts';
+import { APIError } from 'better-auth/api';
+import { replaceLibraryAuthError } from '../app/auth/api-error.ts';
 
-test('otp send failures use the server message', () => {
-  const raw = JSON.stringify({
-    code: 'OTP_SEND_FAILED',
-    message: 'mail provider failed',
-  });
-  assert.equal(normalizeApiJson(500, raw), JSON.stringify({
-    code: API_CODE.SERVER,
-    data: null,
-    err: { msg: failureMessage('OTP_SEND_FAILED') },
-  }));
+test('a declared numeric code is wrapped without a catalog lookup', () => {
+  for (const code of [API_CODE.BUSINESS_RULE, String(API_CODE.BUSINESS_RULE)]) {
+    const raw = JSON.stringify({ code, message: '密码过长' });
+    assert.equal(normalizeApiJson(400, raw), JSON.stringify({
+      code: API_CODE.BUSINESS_RULE,
+      data: null,
+      err: { msg: '密码过长' },
+    }));
+  }
 });
 
-test('library auth errors become the business envelope', () => {
+test('library string codes are not matched in the HTTP layer', () => {
   const raw = JSON.stringify({
     code: 'INVALID_EMAIL_OR_PASSWORD',
     message: 'Invalid email or password',
   });
   assert.equal(normalizeApiJson(401, raw), JSON.stringify({
-    code: API_CODE.VALIDATION,
+    code: API_CODE.SERVER,
     data: null,
-    err: { msg: failureMessage('INVALID_EMAIL_OR_PASSWORD') },
+    err: { msg: SERVER_UNAVAILABLE_MESSAGE },
   }));
+});
+
+test('auth assigns a category when a library error is defined', () => {
+  const error = APIError.from('BAD_REQUEST', { code: 'VALIDATION_ERROR', message: 'Invalid body' });
+  const next = replaceLibraryAuthError(error);
+  assert.equal(next.body?.code, API_CODE.BAD_REQUEST);
+  assert.equal(next.body?.message, '请求参数不正确');
 });
 
 test('rate limit responses use 40009', () => {
@@ -35,7 +43,7 @@ test('rate limit responses use 40009', () => {
   assert.equal(normalizeApiJson(429, raw), JSON.stringify({
     code: API_CODE.RATE_LIMIT,
     data: null,
-    err: { msg: failureMessage('TOO_MANY_REQUESTS') },
+    err: { msg: RATE_LIMIT_MESSAGE },
   }));
 });
 
@@ -45,9 +53,9 @@ test('successful auth JSON is wrapped with code 0', () => {
     data: null,
     err: { msg: '' },
   }));
-  assert.equal(normalizeApiJson(200, JSON.stringify({ success: true })), JSON.stringify({
+  assert.equal(normalizeApiJson(200, JSON.stringify({ url: 'https://example.com' })), JSON.stringify({
     code: API_CODE.OK,
-    data: { success: true },
+    data: { url: 'https://example.com' },
     err: { msg: '' },
   }));
 });
@@ -56,7 +64,7 @@ test('an envelope that is already normalized is left unchanged', () => {
   const raw = JSON.stringify({
     code: API_CODE.SERVER,
     data: null,
-    err: { msg: failureMessage('AUTH_FAILED') },
+    err: { msg: SERVER_UNAVAILABLE_MESSAGE },
   });
   assert.equal(normalizeApiJson(500, raw), null);
 });
@@ -91,8 +99,8 @@ test('sign-in validation errors leave the server as a business failure', async (
   });
   assert.equal(response.status, 400);
   assert.deepEqual(await response.json(), {
-    code: API_CODE.VALIDATION,
+    code: API_CODE.BAD_REQUEST,
     data: null,
-    err: { msg: failureMessage('VALIDATION_ERROR') },
+    err: { msg: '请求参数不正确' },
   });
 });

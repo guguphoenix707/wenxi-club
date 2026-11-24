@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { failureMessage } from '../app/api/error-messages.ts';
 import { createMailer } from '../app/mail/create-mailer.ts';
 import { createSesMailer, type SesSendEmailRequest } from '../app/mail/ses-mailer.ts';
 
@@ -38,7 +37,7 @@ test('ses mailer sends a triggered template email', async () => {
   assert.deepEqual(requests, [{
     FromEmailAddress: sesEnv.MAIL_FROM,
     Destination: ['xin@example.com'],
-    Subject: '温习社验证码',
+    Subject: '温习社注册验证码',
     Template: {
       TemplateID: 71447,
       TemplateData: '{"otp":"123456"}',
@@ -70,7 +69,6 @@ test('ses mailer logs the provider code without the otp', async () => {
   assert.match(lines[0] ?? '', /FailedOperation\.FrequencyLimit/);
   assert.match(lines[0] ?? '', /requestId=req-1/);
   assert.equal((lines[0] ?? '').includes('123456'), false);
-  assert.equal(failureMessage('OTP_SEND_FAILED'), '验证码发送失败，请稍后重试');
 });
 
 test('incomplete SES config fails the send without pretending success', async () => {

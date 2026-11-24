@@ -1,5 +1,5 @@
 import type { ServerResponse } from 'node:http';
-import { API_CODE, failureOf } from './error-messages.ts';
+import { API_CODE, RATE_LIMIT_MESSAGE, SERVER_UNAVAILABLE_MESSAGE, type ApiData, type ApiEnvelope } from './error-messages.ts';
 
 function asRecord(value: unknown) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
@@ -13,18 +13,24 @@ function isBusinessEnvelope(value: unknown) {
   return Boolean(err && typeof err.msg === 'string');
 }
 
-function failureBody(value: unknown, status: number) {
+function asApiData(value: unknown): ApiData {
+  const record = asRecord(value);
+  if (record) return record;
+  if (Array.isArray(value)) return value.map((item) => asApiData(item));
+  if (value === null || typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') return value;
+  return null;
+}
+
+function failureBody(value: unknown, status: number): ApiEnvelope | null {
   const record = asRecord(value);
   const nested = record ? asRecord(record.error) : null;
   const source = nested ?? record;
-  const stringCode = source && typeof source.code === 'string'
-    ? source.code
-    : status === 429 ? 'TOO_MANY_REQUESTS' : '';
-  const message = source && typeof source.message === 'string' ? source.message : '';
-  const known = stringCode ? failureOf(stringCode) : undefined;
-  if (known) return { code: known.code, data: null, err: { msg: known.msg } };
-  if (!message.trim()) return null;
-  return { code: API_CODE.SERVER, data: null, err: { msg: message } };
+  const message = source && typeof source.message === 'string' ? source.message.trim() : '';
+  const code = Number(source?.code);
+  if (typeof code === 'number' && !Number.isNaN(code) && message) return { code, data: null, err: { msg: message } };
+  if (status === 429) return { code: API_CODE.RATE_LIMIT, data: null, err: { msg: RATE_LIMIT_MESSAGE } };
+  if (!source) return null;
+  return { code: API_CODE.SERVER, data: null, err: { msg: SERVER_UNAVAILABLE_MESSAGE } };
 }
 
 export function normalizeApiJson(status: number, raw: string) {
@@ -37,9 +43,9 @@ export function normalizeApiJson(status: number, raw: string) {
     return null;
   }
   if (isBusinessEnvelope(parsed)) return null;
-  const next = status >= 400
+  const next: ApiEnvelope | null = status >= 400
     ? failureBody(parsed, status)
-    : { code: API_CODE.OK, data: parsed, err: { msg: '' } };
+    : { code: API_CODE.OK, data: asApiData(parsed), err: { msg: '' } };
   if (!next) return null;
   const encoded = JSON.stringify(next);
   return encoded === raw ? null : encoded;

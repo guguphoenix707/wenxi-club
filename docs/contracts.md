@@ -7,8 +7,11 @@
 题目 CRUD、复习评分与调度、导入、统计、AI 尚未实现。登录 JSON 与这些接口使用同一套 `code` / `data` / `err`。
 
 - 0：成功
-- 10000：正常业务校验失败
-- 40000–49999：鉴权失败。40001 表示 token 失效；40009 表示请求过于频繁；40100 表示暂未开通或暂无权限
+- 40000：请求不成立。参数缺失、类型不对、请求方法不对都归这里
+- 40001：token 失效
+- 40009：请求过于频繁
+- 40100：暂未开通或暂无权限
+- 40200：业务规则校验。格式、长度、验证码、账号状态都归这里
 - 50000–59999：服务端错误
   - 500100：AI 额度不够
 
@@ -44,16 +47,16 @@
 
 发码不创建 `users`。同一邮箱 60 秒内重复发码仍返回成功，但不重复发信。已验证邮箱同样返回成功且不发信。验证码 6 位数字，5 分钟过期，最多 3 次校验。`TENCENT_SES_SECRET_ID`、`TENCENT_SES_SECRET_KEY`、`TENCENT_SES_REGION`、`TENCENT_SES_TEMPLATE_ID`、`MAIL_FROM` 五项都存在时，通过腾讯云 SES 发送触发类模板邮件，模板变量为 `otp`。本地一项都未配置时写日志。生产环境（`NODE_ENV=production`）未配齐，或只配置了其中一部分时，发信失败并删除刚写入的验证码，返回 `code` 50000，文案为「验证码发送失败，请稍后重试」。
 
-- `POST /api/auth/email-otp/send-verification-otp`，JSON `{"email":"...","type":"email-verification"}`。只接受 `email-verification`。成功时 `code` 为 0，`data` 为 `{"success":true}`。
+- `POST /api/auth/email-otp/send-verification-otp`，JSON `{"email":"...","type":"email-verification"}`。只接受 `email-verification`。成功时 `code` 为 0，`data` 为 null。
 - `POST /api/auth/email/register`，JSON `{"email":"...","password":"...","otp":"..."}`。校验验证码后创建已验证用户（昵称为邮箱 `@` 前一段）、凭证账户和会话 cookie。密码 8–128 位。
 
-已注册邮箱返回 `code` 10000，文案为「该邮箱已注册，请切换到密码登录。」。验证码错误或过期同样是 10000，文案为「验证码不正确或已过期」。请求过于频繁返回 40009，文案为「请求过于频繁」。
+已注册邮箱返回 `code` 40200，文案为「该邮箱已注册，请切换到密码登录。」。验证码错误或过期同样是 40200，文案为「验证码不正确或已过期」。请求参数本身不成立返回 40000。请求过于频繁返回 40009，文案为「请求过于频繁」。
 
 默认 `POST /api/auth/sign-up/email` 关闭，避免绕过验证码建号。不提供验证码登录、找回密码。
 
 ### 邮箱登录
 
-- `POST /api/auth/sign-in/email`，JSON `{"email":"...","password":"..."}`。未验证邮箱不能建会话。邮箱或密码不正确时 `code` 为 10000。
+- `POST /api/auth/sign-in/email`，JSON `{"email":"...","password":"..."}`。未验证邮箱不能建会话。邮箱或密码不正确时 `code` 为 40200。
 
 ### 会话
 

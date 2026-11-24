@@ -3,12 +3,12 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { createAuthRuntime } from '../auth/create-auth.ts';
 import { hasWeChatAuth, readAuthConfig } from '../config.ts';
 import { installErrorBodyRewrite } from './error-response.ts';
-import { errorEnvelope, successEnvelope } from './error-messages.ts';
+import { API_CODE, SERVER_UNAVAILABLE_MESSAGE, errorEnvelope, successEnvelope, type ApiEnvelope } from './error-messages.ts';
 
 function sendJson(
   res: ServerResponse,
   status: number,
-  body: unknown,
+  body: ApiEnvelope,
   requestId: string,
   extra?: Record<string, string>,
 ) {
@@ -40,12 +40,12 @@ export function createHandler(env: NodeJS.ProcessEnv = process.env) {
 
     if (path === '/api/auth' || path.startsWith('/api/auth/')) {
       if (!authConfig) {
-        sendJson(res, 503, errorEnvelope('AUTH_NOT_CONFIGURED'), requestId);
+        sendJson(res, 503, errorEnvelope(API_CODE.NOT_OPEN, '登录服务未配置'), requestId);
         return;
       }
       if (path === '/api/auth/login-methods') {
         if (req.method !== 'GET' && req.method !== 'HEAD') {
-          sendJson(res, 405, errorEnvelope('METHOD_NOT_ALLOWED'), requestId, { Allow: 'GET, HEAD' });
+          sendJson(res, 405, errorEnvelope(API_CODE.BAD_REQUEST, '请求方法不支持'), requestId, { Allow: 'GET, HEAD' });
           return;
         }
         const methods = { emailPassword: true, wechat: hasWeChatAuth(authConfig) };
@@ -64,7 +64,7 @@ export function createHandler(env: NodeJS.ProcessEnv = process.env) {
         const message = error instanceof Error ? error.message : 'unknown';
         console.error('Auth request failed:', requestId, message);
         if (!res.headersSent) {
-          sendJson(res, 500, errorEnvelope('AUTH_FAILED'), requestId);
+          sendJson(res, 500, errorEnvelope(API_CODE.SERVER, SERVER_UNAVAILABLE_MESSAGE), requestId);
         }
       });
       return;
@@ -73,13 +73,13 @@ export function createHandler(env: NodeJS.ProcessEnv = process.env) {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     if (path === '/api/health') {
       if (req.method !== 'GET' && req.method !== 'HEAD') {
-        sendJson(res, 405, errorEnvelope('METHOD_NOT_ALLOWED'), requestId, { Allow: 'GET, HEAD' });
+        sendJson(res, 405, errorEnvelope(API_CODE.BAD_REQUEST, '请求方法不支持'), requestId, { Allow: 'GET, HEAD' });
         return;
       }
       res.end(req.method === 'HEAD' ? undefined : JSON.stringify({ status: 'ok', service: 'wenxi-api' }));
       return;
     }
-    sendJson(res, 404, errorEnvelope('NOT_FOUND'), requestId);
+    sendJson(res, 404, errorEnvelope(API_CODE.SERVER, '接口不存在'), requestId);
   };
 
   return {

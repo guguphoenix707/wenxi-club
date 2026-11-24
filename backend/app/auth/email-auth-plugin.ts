@@ -1,9 +1,10 @@
-import { APIError, createAuthEndpoint, formCsrfMiddleware } from 'better-auth/api';
+import { createAuthEndpoint, formCsrfMiddleware, isAPIError } from 'better-auth/api';
 import { setSessionCookie } from 'better-auth/cookies';
 import type { BetterAuthPlugin } from 'better-auth';
 import * as z from 'zod';
+import { API_CODE } from '../api/error-messages.ts';
 import type { Mailer } from '../mail/index.ts';
-import { failureMessage, type ErrorCode } from '../api/error-messages.ts';
+import { authApiError, replaceLibraryAuthError } from './api-error.ts';
 import {
   OTP_EXPIRES_IN_SECONDS,
   OTP_LENGTH,
@@ -31,17 +32,6 @@ const registerBodySchema = z.object({
   otp: z.string(),
 });
 
-// TODO 有必要包一层吗，使用者APIError.from('BAD_REQUEST',})  ... 不就行了;
-function authError(
-  status: 'BAD_REQUEST' | 'FORBIDDEN' | 'UNAUTHORIZED' | 'UNPROCESSABLE_ENTITY' | 'INTERNAL_SERVER_ERROR',
-  code: ErrorCode,
-) {
-  return APIError.from(status, { code, message: failureMessage(code) });
-}
-
-function invalidEmail() {
-  return authError('BAD_REQUEST', 'INVALID_EMAIL');
-}
 
 export function createEmailAuthPlugin(options: {
   mailer: Mailer;
@@ -55,9 +45,9 @@ export function createEmailAuthPlugin(options: {
         use: [formCsrfMiddleware],
       }, async (ctx) => {
         const email = ctx.body.email.trim().toLowerCase();
-        if (!isValidEmail(email)) throw invalidEmail();
+        if (!isValidEmail(email)) throw authApiError('BAD_REQUEST', API_CODE.BUSINESS_RULE, '请输入有效邮箱');
         if (ctx.body.type && ctx.body.type !== 'email-verification') {
-          throw authError('BAD_REQUEST', 'INVALID_OTP_TYPE');
+          throw authApiError('BAD_REQUEST', API_CODE.BAD_REQUEST, '不支持该验证码类型');
         }
         const identifier = otpIdentifier(email);
         const found = await ctx.context.internalAdapter.findUserByEmail(email);
@@ -71,7 +61,7 @@ export function createEmailAuthPlugin(options: {
           userVerified: Boolean(found?.user.emailVerified),
           lastCreatedAt,
         })) {
-          return ctx.json({ success: true });
+          return ctx.json(null);
         }
         const otp = generateOtp();
         const stored = `${await hashOtp(otp)}:0`;
@@ -89,9 +79,9 @@ export function createEmailAuthPlugin(options: {
           });
         } catch {
           await ctx.context.internalAdapter.deleteVerificationByIdentifier(identifier);
-          throw authError('INTERNAL_SERVER_ERROR', 'OTP_SEND_FAILED');
+          throw authApiError('INTERNAL_SERVER_ERROR', API_CODE.SERVER, '验证码发送失败，请稍后重试');
         }
-        return ctx.json({ success: true });
+        return ctx.json(null);
       }),
       registerEmail: createAuthEndpoint('/email/register', {
         method: 'POST',
@@ -102,15 +92,23 @@ export function createEmailAuthPlugin(options: {
         const email = ctx.body.email.trim().toLowerCase();
         const password = ctx.body.password;
         const otp = ctx.body.otp.trim();
-        if (!isValidEmail(email)) throw invalidEmail();
-        if (password.length < PASSWORD_MIN_LENGTH) throw authError('BAD_REQUEST', 'PASSWORD_TOO_SHORT');
-        if (password.length > PASSWORD_MAX_LENGTH) throw authError('BAD_REQUEST', 'PASSWORD_TOO_LONG');
-        if (!new RegExp(`^\\d{${OTP_LENGTH}}$`).test(otp)) throw authError('BAD_REQUEST', 'INVALID_OTP');
+        if (!isValidEmail(email)) throw authApiError('BAD_REQUEST', API_CODE.BUSINESS_RULE, '请输入有效邮箱');
+        if (password.length < PASSWORD_MIN_LENGTH) {
+          throw authApiError('BAD_REQUEST', API_CODE.BUSINESS_RULE, `密码至少 ${PASSWORD_MIN_LENGTH} 位`);
+        }
+        if (password.length > PASSWORD_MAX_LENGTH) throw authApiError('BAD_REQUEST', API_CODE.BUSINESS_RULE, '密码过长');
+        if (!new RegExp(`^\\d{${OTP_LENGTH}}$`).test(otp)) {
+          throw authApiError('BAD_REQUEST', API_CODE.BUSINESS_RULE, '验证码不正确或已过期');
+        }
         const found = await ctx.context.internalAdapter.findUserByEmail(email);
-        if (found?.user.emailVerified) throw authError('UNPROCESSABLE_ENTITY', 'USER_ALREADY_EXISTS');
+        if (found?.user.emailVerified) {
+          throw authApiError('UNPROCESSABLE_ENTITY', API_CODE.BUSINESS_RULE, '该邮箱已注册，请切换到密码登录。');
+        }
         const otpResult = await verifyAndConsumeOtp(ctx.context.internalAdapter, email, otp);
-        if (otpResult === 'too-many') throw authError('FORBIDDEN', 'TOO_MANY_ATTEMPTS');
-        if (otpResult !== 'ok') throw authError('BAD_REQUEST', 'INVALID_OTP');
+        if (otpResult === 'too-many') {
+          throw authApiError('FORBIDDEN', API_CODE.BUSINESS_RULE, '验证码尝试次数过多，请重新获取');
+        }
+        if (otpResult !== 'ok') throw authApiError('BAD_REQUEST', API_CODE.BUSINESS_RULE, '验证码不正确或已过期');
         const hash = await ctx.context.password.hash(password);
         let user = found?.user;
         if (!user) {
@@ -119,7 +117,7 @@ export function createEmailAuthPlugin(options: {
             name: nicknameFromEmail(email),
             emailVerified: true,
           }, { method: 'email-password' });
-          if (!user) throw authError('UNPROCESSABLE_ENTITY', 'FAILED_TO_CREATE_USER');
+          if (!user) throw authApiError('UNPROCESSABLE_ENTITY', API_CODE.SERVER, '无法创建账号');
           await ctx.context.internalAdapter.linkAccount({
             userId: user.id,
             providerId: 'credential',
@@ -144,7 +142,7 @@ export function createEmailAuthPlugin(options: {
           };
         }
         const session = await ctx.context.internalAdapter.createSession(user.id);
-        if (!session) throw authError('UNAUTHORIZED', 'FAILED_TO_CREATE_SESSION');
+        if (!session) throw authApiError('UNAUTHORIZED', API_CODE.SERVER, '无法创建登录状态');
         await setSessionCookie(ctx, { session, user });
         return ctx.json({
           token: session.token,
@@ -157,6 +155,19 @@ export function createEmailAuthPlugin(options: {
           },
         });
       }),
+    },
+    hooks: {
+      after: [{
+        matcher() {
+          return true;
+        },
+        handler: async (input) => {
+          const returned = (input as { context?: { returned?: unknown } }).context?.returned;
+          if (!isAPIError(returned)) return;
+          const next = replaceLibraryAuthError(returned);
+          if (next !== returned) throw next;
+        },
+      }],
     },
     rateLimit: [{
       pathMatcher(path) {
