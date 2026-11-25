@@ -74,6 +74,33 @@ test('redirects and non-json bodies are left unchanged', () => {
   assert.equal(normalizeApiJson(500, 'not-json'), null);
 });
 
+test('get-session without a cookie is an empty success', async (t) => {
+  const { handler, close } = createHandler({
+    DATABASE_URL: 'postgres://wenxi:wenxi@127.0.0.1:5432/wenxi',
+    BETTER_AUTH_SECRET: 'local-dev-better-auth-secret-key-32',
+    BETTER_AUTH_URL: 'http://localhost:3000',
+  });
+  const server = createServer(handler);
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(async () => {
+    await new Promise<void>((resolve, reject) => {
+      server.closeAllConnections();
+      server.close((error) => error ? reject(error) : resolve());
+    });
+    await close();
+  });
+  const address = server.address();
+  assert.ok(address && typeof address !== 'string');
+  const response = await fetch(`http://127.0.0.1:${address.port}/api/auth/get-session`);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {
+    code: API_CODE.OK,
+    data: null,
+    err: { msg: '' },
+  });
+});
+
 test('sign-in validation errors leave the server as a business failure', async (t) => {
   const { handler, close } = createHandler({
     DATABASE_URL: 'postgres://wenxi:wenxi@127.0.0.1:5432/wenxi',

@@ -1,0 +1,15 @@
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 12px;
+  padding: 4px 16px max(4px, env(safe-area-inset-bottom));
+  color: var(--outline, #716e64);
+  text-align: center;
+  overflow-wrap: anywhere;
+  a {
+    font-size: .5rem;
+  }
+}
+

@@ -52,6 +52,11 @@ button {
   cursor: pointer
 }
 
+/*fontsize*/
+a,p {
+  font-size: .75rem;
+}
+
 :focus-visible {
   outline: 3px solid color-mix(in srgb, var(--focus) 40%, transparent);
   outline-offset: 3px
@@ -60,7 +65,7 @@ button {
 h1 {
   font-size: 24px;
   margin: 0;
-  letter-spacing: -.02em
+  letter-spacing: -.02rem
 }
 
 h2 {

@@ -5,6 +5,7 @@ import { Loading } from './loading';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import '@/components/common/shell/shell.css';
+import Footer from './layout/footer';
 
 export function AppShell() {
   return (
@@ -17,6 +18,7 @@ export function AppShell() {
           <div className="bread-page">
             <Suspense fallback={<Loading />}><Outlet /></Suspense>
           </div>
+          <Footer />
         </SidebarInset>
         <ScrollRestoration />
       </SidebarProvider>

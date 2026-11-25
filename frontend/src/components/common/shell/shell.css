@@ -12,7 +12,8 @@
   padding: 34px 42px 54px;
   max-width: 1500px;
   width: 100%;
-  margin: 0 auto
+  margin: 0 auto;
+  flex: 1
 }
 
 .bread-skip-link {

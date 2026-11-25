@@ -1,4 +1,4 @@
-import { createAuthEndpoint, formCsrfMiddleware, isAPIError } from 'better-auth/api';
+import { createAuthEndpoint, createAuthMiddleware, formCsrfMiddleware, isAPIError } from 'better-auth/api';
 import { setSessionCookie } from 'better-auth/cookies';
 import type { BetterAuthPlugin } from 'better-auth';
 import * as z from 'zod';
@@ -161,12 +161,12 @@ export function createEmailAuthPlugin(options: {
         matcher() {
           return true;
         },
-        handler: async (input) => {
-          const returned = (input as { context?: { returned?: unknown } }).context?.returned;
+        handler: createAuthMiddleware(async (ctx) => {
+          const returned = ctx.context.returned;
           if (!isAPIError(returned)) return;
           const next = replaceLibraryAuthError(returned);
           if (next !== returned) throw next;
-        },
+        }),
       }],
     },
     rateLimit: [{
