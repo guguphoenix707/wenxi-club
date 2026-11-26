@@ -3,12 +3,18 @@ import js from '@eslint/js';
 import ts from 'typescript-eslint';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 import reactHooks from 'eslint-plugin-react-hooks';
+import eslintConfigPrettier from 'eslint-config-prettier/flat';
 
 export default defineConfig([
   globalIgnores(['dist/**', '.next/**']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [js.configs.recommended, ts.configs.recommended],
+    languageOptions: {
+      parserOptions: {
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
   },
   {
     files: ['src/**/*.{ts,tsx}'],
@@ -22,4 +28,5 @@ export default defineConfig([
       'jsx-a11y/anchor-is-valid': ['error', { specialLink: ['to'] }],
     },
   },
+  eslintConfigPrettier,
 ]);
