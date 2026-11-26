@@ -1,4 +1,4 @@
-/* Product Button appearance. Scoped to the common wrapper; ui/button stays untouched. */
+/* Product Button appearance. ui/button.css only supplies the base control. */
 
 .bread-button {
   display: inline-flex;
