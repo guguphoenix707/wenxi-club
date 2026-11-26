@@ -15,9 +15,13 @@
   object-fit: contain;
 }
 
-.bread-brand[data-size="sm"] .bread-brand-logo {
+.bread-brand[data-size="xs"] .bread-brand-logo {
   width: 36px;
   height: 36px;
+}
+.bread-brand[data-size="s"] .bread-brand-logo {
+  width: 40px;
+  height: 40px;
 }
 
 .bread-brand[data-size="l"] .bread-brand-logo {

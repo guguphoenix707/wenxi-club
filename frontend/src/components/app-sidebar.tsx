@@ -39,7 +39,7 @@ export function AppSidebar() {
   return (
     <Sidebar className={open ? 'bread-sidebar' : 'bread-sidebar bread-sidebar-collapsed'} collapsible="icon">
       <SidebarHeader className="bread-sidebar-header">
-        <Brand to="/" size="sm" className="bread-sidebar-brand" subtitle="把模糊变熟悉" />
+        <Brand to="/" size="s" className="bread-sidebar-brand" subtitle="把模糊变熟悉" />
         <SidebarTrigger
           className="bread-sidebar-toggle"
           aria-label={open ? '收起侧边栏' : '展开侧边栏'}
@@ -92,7 +92,7 @@ export function MobileHeader() {
         aria-expanded={openMobile}
         title={openMobile ? '收起侧边栏' : '展开侧边栏'}
       />
-      <Brand to="/" size="sm" className="bread-mobile-title" subtitle={currentNavLabel(pathname)} />
+      <Brand to="/" size="s" className="bread-mobile-title" subtitle={currentNavLabel(pathname)} />
     </header>
   );
 }

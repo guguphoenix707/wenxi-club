@@ -1,11 +1,11 @@
 import { Link } from 'react-router';
 import './brand.css';
 
-type BrandSize = 'sm' | 'default' | 'l';
+type Size = 'xs'|'s' | 'default' | 'l';
 
 type BrandProps = {
   to: string;
-  size?: BrandSize;
+  size?: Size;
   className?: string;
   subtitle?: string;
 };
