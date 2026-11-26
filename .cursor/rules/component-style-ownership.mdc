@@ -1,0 +1,22 @@
+---
+description: 组件样式跟渲染它的结构走，父组件不改子组件内部
+alwaysApply: true
+---
+
+# 样式归属
+
+谁渲染那块结构，样式就写在那个组件自己的 CSS 里。
+
+- 组件只给自己 JSX 里的元素加类名、写样式。
+- 父组件不写后代选择器去改子组件渲染出来的标签，例如 `.bread-add-tip ol`、`.bread-add-tip h2`。
+- 子组件的根和零件用自己的类名，如 `.bread-list`、`.bread-list-title`。
+- 父组件只负责自己的外观和子组件之间的排布，例如留白、标题、插图。不给子组件额外加原型里没有的尺寸限制。
+- 标签按这段文字在页面里的角色选，不因为字要加粗就升成标题。已经有章节标题时，条目名称用 `p` 或 `span`，字重写在 CSS 里。
+
+```css
+/* 不要：AddTip 改 List 内部 */
+.bread-add-tip bread-list-title { font-size: 11px; }
+
+/* 要：List 自己的样式 */
+.bread-list-title { font-size: 11px; }
+```

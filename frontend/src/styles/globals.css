@@ -1,5 +1,6 @@
 @import './shadcn.css';
 @import './theme.css';
+@import './common.css';
 
 * {
   box-sizing: border-box
@@ -73,7 +74,8 @@ h2 {
 }
 
 p {
-  color: var(--text-muted)
+  color: var(--text-muted);
+  margin: 0;
 }
 
 @media (max-width: 767px) {

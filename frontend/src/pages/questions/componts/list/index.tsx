@@ -1,5 +1,6 @@
 import { map } from 'lodash-es';
 import { ReactNode } from 'react';
+import './list.css';
 
 type Item = {
   title: ReactNode;
@@ -13,13 +14,13 @@ type Props = {
 const List = (props: Props) => {
   const { list } = props;
   return (
-    <ol>
+    <ol className="bread-list">
       {map(list, ({ title, des }, index) => (
-        <li key={index}>
-          <span>{index + 1}</span>
+        <li className="bread-list-item" key={index}>
+          <span className="bread-list-index">{index + 1}</span>
           <div>
-            <h2>{title}</h2>
-            <p>{des}</p>
+            <p className="bread-list-title">{title}</p>
+            <p className="bread-list-des">{des}</p>
           </div>
         </li>
       ))}

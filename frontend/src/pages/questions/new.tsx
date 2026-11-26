@@ -2,6 +2,7 @@ import { PageHeader } from '@/components/common/page-header';
 import { Button } from '@/components/ui/button';
 import { NavLink } from 'react-router';
 import AddTip from './componts/add-tip';
+import AddSingleForm from './componts/add-single-form';
 
 export default function NewQuestion() {
   return (
@@ -20,6 +21,7 @@ export default function NewQuestion() {
           </div>
         }
       />
+      <AddSingleForm />
 
         <AddTip />
 

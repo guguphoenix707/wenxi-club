@@ -3,7 +3,7 @@
 - 使用 TypeScript strict；避免 any、无解释的类型断言和忽略类型错误。类型描述真实数据与状态，不为了抽象增加复杂泛型。
 - 页面负责组合与路由，复用组件负责展示，接口模块负责网络调用；不在页面内堆叠鉴权、数据转换和模型调用。
 - 路由映射集中在 src/router，可按业务增加子路由，页面放在 src/pages
-- CSS 全局文件维护设计变量与基础样式；组件局部样式优先 CSS Modules。沿用现有视觉，不引入默认组件库主题。
+- CSS 全局文件维护设计变量与基础样式；组件局部样式优先 CSS Modules。沿用现有视觉，不引入默认组件库主题。谁渲染那块结构，样式就放在那个组件里。父组件不写后代选择器改子组件内部，也不给子组件加原型里没有的尺寸限制。标签按文字在页面里的角色选：不照搬原型标签，条目名称不是新章节就不用标题标签。
 - 不修改 `components/ui` 源文件，避免和 shadcn 上游难以区分。改默认样式：新增 CSS 再引入，或在 `components/common/` 包装 `components/ui/`。页面引用 `common`，不直接改 `ui`。`styles/shadcn.css` 只做 token 映射。
 - `components/common` 的类名以品牌前缀 `bread-` 开头，原则上不靠 shadcn 的 `data-slot` 写样式。根类是 `bread-` 加组件名，如 `.bread-button`、`.bread-input`；零件接在后面，如 `.bread-input-label`。
 - 外部 `className` 只拼接，不在 JS 里按变体拼类名：`className={classes('bread-button', className)}`。变体和尺寸放在 `data-variant`、`data-size`，样式写成 `.bread-button[data-variant="default"]`。

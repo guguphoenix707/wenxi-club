@@ -1,0 +1,40 @@
+.bread-list {
+  display: grid;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bread-list-item {
+  display: flex;
+  gap: 12px;
+}
+
+.bread-list-index {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  place-items: center;
+  border: var(--outline-width) solid var(--ink);
+  border-radius: 9px;
+  background: #f0a29b;
+  box-shadow: var(--shadow-offset-sm);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.bread-list-title {
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.bread-list-des {
+  margin: 4px 0 0;
+  color: #8c8477;
+  font-size: 10px;
+  line-height: 1.55;
+}

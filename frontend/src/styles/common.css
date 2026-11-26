@@ -1,0 +1,6 @@
+.bread-paper-card {
+  border: var(--outline-width) solid var(--outline);
+  border-radius: var(--radius-card);
+  background: var(--paper);
+  box-shadow: var(--shadow-soft);
+}
