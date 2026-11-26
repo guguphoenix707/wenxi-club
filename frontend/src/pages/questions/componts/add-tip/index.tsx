@@ -1,5 +1,6 @@
 import List from '../list';
-import './add-tip.css';
+import TipArt from '../tip-art';
+import styles from './add-tip.module.css';
 
 const list = [
   {
@@ -18,12 +19,9 @@ const list = [
 
 const AddTip = () => {
   return (
-    <aside className="bread-paper-card bread-add-tip">
-      <div className="bread-add-tip-art" aria-hidden="true">
-        <span>✎</span>
-        <b>?</b>
-      </div>
-      <h3>录入小建议</h3>
+    <aside className={`bread-paper-card ${styles.root}`}>
+      <TipArt />
+      <h3 className={styles.title}>录入小建议</h3>
       <List list={list} />
     </aside>
   );

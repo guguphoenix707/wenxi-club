@@ -1,8 +1,4 @@
-.bread-add-tip {
-  padding: 26px;
-}
-
-.bread-add-tip-art {
+.root {
   position: relative;
   height: 135px;
   margin: -4px -3px 22px;
@@ -13,7 +9,7 @@
   background-size: 14px 14px;
 }
 
-.bread-add-tip-art > span {
+.pencil {
   position: absolute;
   bottom: 19px;
   left: 55px;
@@ -22,7 +18,7 @@
   transform: rotate(-9deg);
 }
 
-.bread-add-tip-art > b {
+.mark {
   position: absolute;
   top: 25px;
   right: 45px;
@@ -35,15 +31,5 @@
   background: var(--paper);
   box-shadow: var(--shadow-offset);
   font-size: 23px;
-}
-
-.bread-add-tip h3 {
-  margin: 0 0 18px;
-  font-size: 15px;
-}
-
-@media (max-width: 767px) {
-  .bread-add-tip {
-    padding: 20px;
-  }
+  font-weight: 700;
 }
