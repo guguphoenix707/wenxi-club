@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { BarChart3, BookOpenCheck, House, PlusCircle, Upload } from 'lucide-react';
 import { NavLink, matchPath, useLocation } from 'react-router';
 import { Brand } from '@/components/common/brand';
 import {
@@ -17,11 +18,11 @@ import {
 import '@/components/common/sidebar/sidebar.css';
 
 export const navigationItems = [
-  { to: '/', label: '今日总览' },
-  { to: '/review', label: '开始温习' },
-  { to: '/questions/new', label: '添加题目' },
-  { to: '/import', label: '批量导入' },
-  { to: '/stats', label: '学习统计' },
+  { to: '/', label: '今日总览', icon: House },
+  { to: '/review', label: '开始温习', icon: BookOpenCheck },
+  { to: '/questions/new', label: '添加题目', icon: PlusCircle },
+  { to: '/import', label: '批量导入', icon: Upload },
+  { to: '/stats', label: '学习统计', icon: BarChart3 },
 ] as const;
 
 function currentNavLabel(pathname: string) {
@@ -56,12 +57,18 @@ export function AppSidebar() {
             <nav aria-label="主导航">
               <SidebarMenu className="bread-sidebar-menu">
                 {navigationItems.map(item => {
+                  const Icon = item.icon;
                   const active = Boolean(matchPath({ path: item.to, end: true }, location.pathname));
                   return (
                     <SidebarMenuItem className="bread-sidebar-menu-item" key={item.to}>
                       <SidebarMenuButton
                         className={active ? 'bread-sidebar-item bread-sidebar-item-active' : 'bread-sidebar-item'}
-                        render={<NavLink to={item.to} end>{item.label}</NavLink>}
+                        render={
+                          <NavLink to={item.to} end>
+                            <Icon className="bread-sidebar-item-icon" aria-hidden="true" />
+                            <span>{item.label}</span>
+                          </NavLink>
+                        }
                         isActive={active}
                       />
                     </SidebarMenuItem>
