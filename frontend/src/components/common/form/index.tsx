@@ -1,4 +1,5 @@
 import type { ComponentProps, ReactNode } from 'react';
+import cx from 'classnames';
 import './form.css';
 
 type FormProps = ComponentProps<'form'> & {
@@ -10,10 +11,6 @@ type FormProps = ComponentProps<'form'> & {
 export function readFormString(form: FormData, name: string) {
   const value = form.get(name);
   return typeof value === 'string' ? value : '';
-}
-
-function classes(...names: Array<string | undefined>) {
-  return names.filter(Boolean).join(' ');
 }
 
 export function Form({
@@ -28,7 +25,7 @@ export function Form({
   return (
     <form
       {...props}
-      className={classes('bread-form', className)}
+      className={cx('bread-form', className)}
       aria-busy={busy || undefined}
       onSubmit={(event) => {
         if (busy) {

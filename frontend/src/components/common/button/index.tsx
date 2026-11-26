@@ -1,14 +1,11 @@
 import type { ComponentProps } from 'react';
+import cx from 'classnames';
 import { Button as UiButton } from '@/components/ui/button';
 import './button.css';
 
 type UiButtonProps = Omit<ComponentProps<typeof UiButton>, 'className'> & {
   className?: string;
 };
-
-function classes(...names: Array<string | undefined>) {
-  return names.filter(Boolean).join(' ');
-}
 
 export function Button({
   variant = 'default',
@@ -23,7 +20,7 @@ export function Button({
       size={size}
       data-variant={variant}
       data-size={size}
-      className={classes('bread-button', className)}
+      className={cx('bread-button', className)}
     />
   );
 }

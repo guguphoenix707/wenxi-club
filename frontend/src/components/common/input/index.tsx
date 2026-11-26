@@ -1,4 +1,5 @@
 import { useId, type ComponentProps, type ReactNode } from 'react';
+import cx from 'classnames';
 import { Input as UiInput } from '@/components/ui/input';
 import './input.css';
 
@@ -8,10 +9,6 @@ type InputProps = ComponentProps<typeof UiInput> & {
   hint?: string;
   suffix?: ReactNode;
 };
-
-function classes(...names: Array<string | undefined>) {
-  return names.filter(Boolean).join(' ');
-}
 
 export function Input({
   label,
@@ -36,7 +33,7 @@ export function Input({
           <UiInput
             {...props}
             id={inputId}
-            className={classes('bread-input-native', className)}
+            className={cx('bread-input-native', className)}
             aria-invalid={error ? true : undefined}
             aria-describedby={describedBy}
           />

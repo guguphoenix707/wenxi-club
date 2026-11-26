@@ -14,7 +14,8 @@ html,
 body {
   min-width: 0;
   max-width: 100%;
-  overflow-x: hidden
+  /* clip 不会把另一轴变成滚动容器，移动顶栏才能吸顶 */
+  overflow-x: clip
 }
 
 body {
@@ -69,8 +70,14 @@ h1 {
   letter-spacing: -.02rem
 }
 
-h2 {
-  font-size: 17px
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-size: inherit;
+  font-weight: inherit;
 }
 
 p {

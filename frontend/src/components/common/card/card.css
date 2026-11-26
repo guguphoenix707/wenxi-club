@@ -1,0 +1,29 @@
+.bread-card {
+  padding: 28px 30px;
+}
+
+.bread-card-header {
+  padding-bottom: 20px;
+  margin-bottom: 22px;
+  border-bottom: 1px dashed var(--outline);
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.bread-card-title {
+  margin: 0;
+  font-size: 17px;
+}
+
+.bread-card-description {
+  margin: 5px 0 0;
+  color: #8e877a;
+  font-size: 10px;
+}
+
+@media (max-width: 767px) {
+  .bread-card {
+    padding: 20px;
+  }
+}
