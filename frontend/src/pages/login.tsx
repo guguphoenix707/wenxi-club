@@ -11,8 +11,8 @@ import {
 } from '@/constants/error-messages';
 import {Brand} from '@/components/common/brand';
 import {Button} from '@/components/common/button';
-import {EmailLoginForm} from '@/features/auth/email-login-form';
-import {EmailRegisterForm} from '@/features/auth/email-register-form';
+import EmailLoginForm from '@/features/auth/email-login-form';
+import EmailRegisterForm from '@/features/auth/email-register-form';
 import {
   getBrowserSession,
   getLoginMethods,

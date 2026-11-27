@@ -1,5 +1,6 @@
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentProps, ComponentType, ReactNode } from 'react';
 import { cn } from 'cn';
+import { FormProvider, useForm, type FieldValues, type UseFormProps } from 'react-hook-form';
 import './form.css';
 
 type FormProps = ComponentProps<'form'> & {
@@ -7,11 +8,6 @@ type FormProps = ComponentProps<'form'> & {
   error?: string;
   actions?: ReactNode;
 };
-
-export function readFormString(form: FormData, name: string) {
-  const value = form.get(name);
-  return typeof value === 'string' ? value : '';
-}
 
 export function Form({
   busy = false,
@@ -27,17 +23,27 @@ export function Form({
       {...props}
       className={cn('bread-form', className)}
       aria-busy={busy || undefined}
-      onSubmit={(event) => {
-        if (busy) {
-          event.preventDefault();
-          return;
-        }
-        onSubmit?.(event);
-      }}
+      onSubmit={onSubmit}
     >
       {children}
       {error ? <p className="bread-form-error" role="alert">{error}</p> : null}
       {actions}
     </form>
   );
+}
+
+export function WithForm<TFieldValues extends FieldValues, P extends object>(
+  Component: ComponentType<P>,
+  options?: UseFormProps<TFieldValues>,
+) {
+  function ConnectedForm(props: P) {
+    const form = useForm<TFieldValues>(options);
+    return (
+      <FormProvider {...form}>
+        <Component {...props} />
+      </FormProvider>
+    );
+  }
+
+  return ConnectedForm;
 }
