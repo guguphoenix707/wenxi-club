@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Form } from '@/components/common/form';
-import { Input } from '@/components/common/input';
+import Input from '@/components/common/input';
 import { PasswordInput } from '@/components/common/password-input';
 import { Button } from '@/components/common/button';
 import styles from '../button-display/button-display.module.css';

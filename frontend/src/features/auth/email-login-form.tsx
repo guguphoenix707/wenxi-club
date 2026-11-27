@@ -2,7 +2,7 @@ import { toLower, trim } from 'lodash-es';
 import type { SubmitEvent } from 'react';
 import { Button } from '@/components/common/button';
 import { Form, readFormString } from '@/components/common/form';
-import { Input } from '@/components/common/input';
+import Input from '@/components/common/input';
 import { PasswordInput } from '@/components/common/password-input';
 import styles from './email-auth.module.css';
 

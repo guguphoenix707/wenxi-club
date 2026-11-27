@@ -1,17 +1,19 @@
 import { useId, type ComponentProps, type ReactNode } from 'react';
 import { cn } from 'cn';
 import { Input as UiInput } from '@/components/ui/input';
+import { withFormField } from '@/components/common/with-form-field';
 import { Label } from '@/components/common/label';
 import './input.css';
 
-type InputProps = ComponentProps<typeof UiInput> & {
+type InputProps = Omit<ComponentProps<typeof UiInput>, 'name'> & {
   label: ReactNode;
+  name: string;
   error?: string;
   hint?: string;
   suffix?: ReactNode;
 };
 
-export function Input({
+function Input({
   label,
   error,
   hint,
@@ -19,6 +21,7 @@ export function Input({
   id,
   className,
   required,
+  name,
   ...props
 }: InputProps) {
   const generatedId = useId();
@@ -35,6 +38,7 @@ export function Input({
           <UiInput
             {...props}
             id={inputId}
+            name={name}
             required={required}
             className={cn('bread-input-native', className)}
             aria-invalid={error ? true : undefined}
@@ -48,3 +52,5 @@ export function Input({
     </div>
   );
 }
+
+export default withFormField(Input);
