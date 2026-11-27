@@ -1,6 +1,7 @@
 import { useId, type ComponentProps, type ReactNode } from 'react';
 import { cn } from 'cn';
 import { Textarea as UiTextarea } from '@/components/ui/textarea';
+import { Label } from '@/components/common/label';
 import './textarea.css';
 
 type TextareaProps = ComponentProps<typeof UiTextarea> & {
@@ -16,6 +17,7 @@ export function Textarea({
   hint,
   id,
   className,
+  required,
   ...props
 }: TextareaProps) {
   const generatedId = useId();
@@ -26,10 +28,11 @@ export function Textarea({
 
   return (
     <div className="bread-textarea">
-      <label className="bread-textarea-label" htmlFor={textareaId}>{label}</label>
+      <Label data-size="sm" htmlFor={textareaId} content={label} required={required} />
       <UiTextarea
         {...props}
         id={textareaId}
+        required={required}
         className={cn('bread-textarea-native', className)}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}

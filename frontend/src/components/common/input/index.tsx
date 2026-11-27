@@ -1,10 +1,11 @@
 import { useId, type ComponentProps, type ReactNode } from 'react';
 import { cn } from 'cn';
 import { Input as UiInput } from '@/components/ui/input';
+import { Label } from '@/components/common/label';
 import './input.css';
 
 type InputProps = ComponentProps<typeof UiInput> & {
-  label: string;
+  label: ReactNode;
   error?: string;
   hint?: string;
   suffix?: ReactNode;
@@ -17,6 +18,7 @@ export function Input({
   suffix,
   id,
   className,
+  required,
   ...props
 }: InputProps) {
   const generatedId = useId();
@@ -27,12 +29,13 @@ export function Input({
 
   return (
     <div className="bread-input">
-      <label className="bread-input-label" htmlFor={inputId}>{label}</label>
+      <Label htmlFor={inputId} content={label} required={required} />
       <div className="bread-input-control">
         <div className="bread-input-field">
           <UiInput
             {...props}
             id={inputId}
+            required={required}
             className={cn('bread-input-native', className)}
             aria-invalid={error ? true : undefined}
             aria-describedby={describedBy}

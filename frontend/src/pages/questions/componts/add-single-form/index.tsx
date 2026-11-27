@@ -60,13 +60,13 @@ const AddSingleForm = () => {
   return (
     <Card
       className={styles.card}
-      titleLeft={<ThemeBox className={styles.icon} theme="coral">＋</ThemeBox>}
+      titleLeft={<ThemeBox className="size-8 text-lg" theme="lightcoral">＋</ThemeBox>}
       title="单题录入"
       description="点击添加后，当前全部内容会保存为一道题"
     >
       <Form className={styles.form} onSubmit={handleSubmit}>
         <Textarea
-          label={<>题目内容 <b className={styles.required}>必填</b></>}
+          label="题目内容"
           name="body"
           value={question}
           onChange={(event) => changeQuestion(event.target.value)}
@@ -80,7 +80,8 @@ const AddSingleForm = () => {
         <div className={styles.answerField}>
           <Textarea
             className={styles.answer}
-            label={<>参考答案 <em className={styles.optional}>可选</em></>}
+            label="参考答案"
+            required={false}
             name="referenceAnswer"
             value={answer}
             onChange={(event) => changeAnswer(event.target.value)}
