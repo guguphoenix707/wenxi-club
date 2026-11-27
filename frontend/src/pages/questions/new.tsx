@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { NavLink } from 'react-router';
 import AddTip from './componts/add-tip';
 import AddSingleForm from './componts/add-single-form';
+import styles from './new.module.css';
 
 export default function NewQuestion() {
   return (
@@ -21,10 +22,10 @@ export default function NewQuestion() {
           </div>
         }
       />
-      <AddSingleForm />
-
+      <section className={styles.layout}>
+        <AddSingleForm />
         <AddTip />
-
+      </section>
     </div>
   );
 }

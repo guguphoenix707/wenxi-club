@@ -1,0 +1,85 @@
+.card {
+}
+
+.form {
+  margin-top: 0;
+  gap: 0;
+}
+
+.required {
+  margin-left: 5px;
+  color: var(--danger);
+  font-size: 9px;
+}
+
+.optional {
+  margin-left: 5px;
+  color: #8f877a;
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 400;
+}
+
+.answerField {
+  margin-top: 20px;
+}
+
+.answer {
+  min-height: 205px;
+}
+
+.tip {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--yellow);
+  color: #5b4c36;
+  font-size: 8px;
+  font-weight: 800;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 15px;
+  margin-top: 22px;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 23px;
+  padding-top: 20px;
+  border-top: 1px dashed var(--outline);
+}
+
+.note {
+  margin: 0;
+  color: #8e877a;
+  font-size: 11px;
+}
+
+@media (max-width: 767px) {
+  .card {
+    padding: 20px;
+  }
+
+  .answer {
+    min-height: 180px;
+  }
+
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .footer {
+    align-items: stretch;
+  }
+
+  .note {
+    max-width: 48%;
+  }
+}
