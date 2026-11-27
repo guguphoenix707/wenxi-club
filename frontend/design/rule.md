@@ -6,7 +6,7 @@
 - CSS 全局文件维护设计变量与基础样式；组件局部样式优先 CSS Modules。沿用现有视觉，不引入默认组件库主题。谁渲染那块结构，样式就放在那个组件里。父组件不写后代选择器改子组件内部，也不给子组件加原型里没有的尺寸限制。标签按文字在页面里的角色选：不照搬原型标签，条目名称不是新章节就不用标题标签。
 - 不修改 `components/ui` 源文件，避免和 shadcn 上游难以区分。改默认样式：新增 CSS 再引入，或在 `components/common/` 包装 `components/ui/`。页面引用 `common`，不直接改 `ui`。`styles/shadcn.css` 只做 token 映射。
 - `components/common` 的类名以品牌前缀 `bread-` 开头，原则上不靠 shadcn 的 `data-slot` 写样式。根类是 `bread-` 加组件名，如 `.bread-button`、`.bread-input`；零件接在后面，如 `.bread-input-label`。
-- 外部 `className` 只拼接，用已有的 `cn`，不在 JS 里按变体拼类名：`className={cn('bread-button', className)}`。条件类名写成 `cn({ 'bread-button-active': active }, className)`。变体和尺寸放在 `data-variant`、`data-size`，样式写成 `.bread-button[data-variant="default"]`。
+- 外部 `className` 只拼接，用已有的 `cn`，不在 JS 里按变体拼类名：`className={cn('bread-button', className)}`。条件类名写成 `cn({ 'bread-button-active': active }, className)`。变体和尺寸放在 `data-variant`、`data-size`，样式写成 `.bread-button[data-variant="default"]`。尺寸统一用 `components/common/size.ts` 的 `Size`：`xs`、`s`、`m`、`l`、`xl`。还没有样式的档位先不补。
 - 有明确业务收益时才引入三方包。已有依赖能完成的事，不再引入第二个库。
 - 异步界面明确处理加载、失败、空态；支持键盘操作、可访问标签和响应式布局。
 - 不在浏览器调用需要私密密钥的模型 API；接口返回值在边界验证，不默默修正后端业务数据。

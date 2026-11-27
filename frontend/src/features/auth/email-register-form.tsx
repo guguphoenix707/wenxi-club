@@ -68,7 +68,7 @@ export function EmailRegisterForm({
         error={error}
         onSubmit={handleSubmit}
         actions={
-          <Button type="submit" size="lg" className={styles.submit} disabled={locked}>
+          <Button type="submit" size="l" className={styles.submit} disabled={locked}>
             {locked ? '正在处理…' : '注册并进入温习社'}
           </Button>
         }

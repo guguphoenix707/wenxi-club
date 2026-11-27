@@ -1,23 +1,24 @@
 import type { ComponentProps } from 'react';
 import { cn } from 'cn';
 import { Button as UiButton } from '@/components/ui/button';
+import type { Size } from '@/components/common/size';
 import './button.css';
 
-type UiButtonProps = Omit<ComponentProps<typeof UiButton>, 'className'> & {
+type ButtonProps = Omit<ComponentProps<typeof UiButton>, 'className' | 'size'> & {
   className?: string;
+  size?: Size;
 };
 
 export function Button({
   variant = 'default',
-  size = 'default',
+  size = 'm',
   className,
   ...props
-}: UiButtonProps) {
+}: ButtonProps) {
   return (
     <UiButton
       {...props}
       variant={variant}
-      size={size}
       data-variant={variant}
       data-size={size}
       className={cn('bread-button', className)}

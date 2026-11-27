@@ -32,7 +32,7 @@ export function EmailLoginForm({ busy = false, error, onSubmit }: EmailLoginForm
         error={error}
         onSubmit={handleSubmit}
         actions={
-          <Button type="submit" size="lg" className={styles.submit} disabled={busy}>
+          <Button type="submit" size="l" className={styles.submit} disabled={busy}>
             {busy ? '正在处理…' : '登录'}
           </Button>
         }

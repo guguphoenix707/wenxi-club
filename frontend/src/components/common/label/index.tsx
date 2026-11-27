@@ -1,10 +1,12 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { cn } from 'cn';
+import type { Size } from '@/components/common/size';
 import './label.css';
 
-type LabelProps = Omit<ComponentProps<'label'>, 'children' | 'content'> & {
+type LabelProps = Omit<ComponentProps<'label'>, 'children' | 'content' | 'data-size'> & {
   content: ReactNode;
   required?: boolean;
+  'data-size'?: Size;
 };
 
 export function Label({ content, required, className, ...props }: LabelProps) {

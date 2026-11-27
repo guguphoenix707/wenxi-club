@@ -5,6 +5,8 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
+  height: 2rem;
+  padding: 0 0.625rem;
   font-family: inherit;
   cursor: pointer;
   transition:
@@ -97,14 +99,14 @@
   font-size: 10px
 }
 
-.bread-button[data-size="sm"] {
+.bread-button[data-size="s"] {
   min-height: 28px;
   height: 28px;
   padding: 0 10px;
   font-size: 11px
 }
 
-.bread-button[data-size="lg"] {
+.bread-button[data-size="l"] {
   min-height: 46px;
   height: 46px;
   padding: 0 22px;

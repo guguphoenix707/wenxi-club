@@ -1,8 +1,7 @@
 import { Link } from 'react-router';
 import { cn } from 'cn';
+import type { Size } from '@/components/common/size';
 import './brand.css';
-
-type Size = 'xs'|'s' | 'default' | 'l';
 
 type BrandProps = {
   to: string;
@@ -11,7 +10,7 @@ type BrandProps = {
   subtitle?: string;
 };
 
-export function Brand({ to, size = 'default', className, subtitle }: BrandProps) {
+export function Brand({ to, size = 'm', className, subtitle }: BrandProps) {
   return (
     <Link to={to} data-size={size} className={cn('bread-brand', className)}>
       <img className="bread-brand-logo" src={`${import.meta.env.BASE_URL}brand-logo.svg`} width={44} height={44} alt="" aria-hidden="true" />

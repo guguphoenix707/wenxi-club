@@ -11,8 +11,7 @@ const variants = [
   ['destructive', '危险按钮', '删除等危险操作'],
   ['link', '文字链接', '进一步了解'],
 ] as const;
-const sizes = ['xs', 'sm', 'default', 'lg'] as const;
-const iconSizes = ['icon-xs', 'icon-sm', 'icon', 'icon-lg'] as const;
+const sizes = ['xs', 's', 'm', 'l'] as const;
 
 export function ButtonDisplay() {
   const [feedback, setFeedback] = useState('点击按钮查看反馈，也可以按 Tab 检查键盘焦点。');
@@ -60,10 +59,7 @@ export function ButtonDisplay() {
     </section>
     <section className={styles.section} aria-labelledby="icons-title">
       <h2 id="icons-title">图标与组合</h2>
-      <p>纯图标按钮提供可访问名称；文字按钮的图标作为装饰。</p>
-      <div className={styles.panel}>{iconSizes.map(size => <div key={size} className={styles.example}>
-        <Button type="button" size={size} variant="outline" aria-label={`添加题目，${size}`} onClick={() => announce(`添加题目，${size}`)}><Plus aria-hidden="true" /></Button><code>{size}</code>
-      </div>)}</div>
+      <p>文字按钮里的图标作为装饰。</p>
       <div className={styles.panel}>
         <Button type="button" onClick={() => announce('开始温习')}><BookOpenCheck data-icon="inline-start" aria-hidden="true" />开始温习</Button>
         <Button type="button" variant="outline" onClick={() => announce('下一步')}>下一步<ArrowRight data-icon="inline-end" aria-hidden="true" /></Button>
@@ -84,9 +80,9 @@ export function ButtonDisplay() {
       <pre className={styles.code}><code>{`import { Button } from '@/components/common/button';
 
 <Button type="button" onClick={handleClick}>开始温习</Button>
-<Button type="button" variant="outline" size="sm">取消</Button>
+<Button type="button" variant="outline" size="s">取消</Button>
 <Button type="button" variant="destructive" disabled>删除</Button>
-<Button type="button" size="icon" aria-label="添加题目">
+<Button type="button" size="s" aria-label="添加题目">
   <Plus aria-hidden="true" />
 </Button>`}</code></pre>
     </section>

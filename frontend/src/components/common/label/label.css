@@ -4,7 +4,7 @@
   color: var(--ink);
 }
 
-.bread-label[data-size="sm"] {
+.bread-label[data-size="s"] {
   font-size: 12px;
 }
 

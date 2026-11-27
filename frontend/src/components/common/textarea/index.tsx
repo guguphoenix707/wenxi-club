@@ -2,6 +2,7 @@ import { useId, type ComponentProps, type ReactNode } from 'react';
 import { cn } from 'cn';
 import { Textarea as UiTextarea } from '@/components/ui/textarea';
 import { Label } from '@/components/common/label';
+import type { Size } from '@/components/common/size';
 import './textarea.css';
 
 type TextareaProps = ComponentProps<typeof UiTextarea> & {
@@ -9,7 +10,7 @@ type TextareaProps = ComponentProps<typeof UiTextarea> & {
   name: string;
   error?: string;
   hint?: ReactNode;
-  size?: 'sm';
+  size?: Size;
 };
 
 export function Textarea({
