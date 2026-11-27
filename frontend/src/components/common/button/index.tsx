@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import cx from 'classnames';
+import { cn } from 'cn';
 import { Button as UiButton } from '@/components/ui/button';
 import './button.css';
 
@@ -20,7 +20,7 @@ export function Button({
       size={size}
       data-variant={variant}
       data-size={size}
-      className={cx('bread-button', className)}
+      className={cn('bread-button', className)}
     />
   );
 }

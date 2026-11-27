@@ -5,7 +5,7 @@ import { PasswordInput } from '@/components/common/password-input';
 import { Button } from '@/components/common/button';
 import styles from '../button-display/button-display.module.css';
 import inputStyles from './index.module.css';
-import cx from 'classnames';
+import { cn } from 'cn';
 export function InputDisplay() {
   const [feedback, setFeedback] = useState('填写并提交查看表单反馈。');
 
@@ -18,7 +18,7 @@ export function InputDisplay() {
       </header>
       <section className={styles.section} aria-labelledby="input-states-title">
         <h2 id="input-states-title">标签、提示与错误</h2>
-        <div className={cx(styles.panel, inputStyles.inputList)}>
+        <div className={cn(styles.panel, inputStyles.inputList)}>
           <Input name="demo-email" label="邮箱地址" type="email" placeholder="请输入你的邮箱" hint="用于登录和接收验证码" />
           <PasswordInput name="demo-password" label="密码" placeholder="至少 8 位密码" />
           <Input name="demo-error" label="验证码" defaultValue="12" error="请输入 6 位验证码" />

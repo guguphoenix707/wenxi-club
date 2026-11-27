@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from 'react';
-import cx from 'classnames';
+import { cn } from 'cn';
 import './form.css';
 
 type FormProps = ComponentProps<'form'> & {
@@ -25,7 +25,7 @@ export function Form({
   return (
     <form
       {...props}
-      className={cx('bread-form', className)}
+      className={cn('bread-form', className)}
       aria-busy={busy || undefined}
       onSubmit={(event) => {
         if (busy) {

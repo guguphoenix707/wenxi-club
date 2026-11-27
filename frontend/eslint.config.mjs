@@ -26,6 +26,13 @@ export default defineConfig([
     },
     rules: {
       'jsx-a11y/anchor-is-valid': ['error', { specialLink: ['to'] }],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'ImportNamespaceSpecifier[local.name="React"]',
+          message: '从 react 用具名导入，不要写 import * as React。',
+        },
+      ],
     },
   },
   eslintConfigPrettier,

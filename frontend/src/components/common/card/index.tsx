@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import cx from 'classnames';
+import { cn } from 'cn';
 import './card.css';
 
 type Props = {
@@ -12,7 +12,7 @@ type Props = {
 const Card = (props: Props) => {
   const { className, title, description, children, titleLeft } = props;
   return (
-    <div className={cx('bread-paper-card bread-card', className)}>
+    <div className={cn('bread-paper-card bread-card', className)}>
       <div className="bread-card-header">
         {titleLeft}
         <div>

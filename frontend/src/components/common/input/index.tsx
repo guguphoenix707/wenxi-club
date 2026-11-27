@@ -1,5 +1,5 @@
 import { useId, type ComponentProps, type ReactNode } from 'react';
-import cx from 'classnames';
+import { cn } from 'cn';
 import { Input as UiInput } from '@/components/ui/input';
 import './input.css';
 
@@ -33,7 +33,7 @@ export function Input({
           <UiInput
             {...props}
             id={inputId}
-            className={cx('bread-input-native', className)}
+            className={cn('bread-input-native', className)}
             aria-invalid={error ? true : undefined}
             aria-describedby={describedBy}
           />

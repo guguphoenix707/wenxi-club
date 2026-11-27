@@ -1,5 +1,5 @@
 import { useId, type ComponentProps, type ReactNode } from 'react';
-import cx from 'classnames';
+import { cn } from 'cn';
 import { Textarea as UiTextarea } from '@/components/ui/textarea';
 import './textarea.css';
 
@@ -30,7 +30,7 @@ export function Textarea({
       <UiTextarea
         {...props}
         id={textareaId}
-        className={cx('bread-textarea-native', className)}
+        className={cn('bread-textarea-native', className)}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
       />
