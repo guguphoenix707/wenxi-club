@@ -9,6 +9,7 @@ type TextareaProps = ComponentProps<typeof UiTextarea> & {
   name: string;
   error?: string;
   hint?: ReactNode;
+  size?: 'sm';
 };
 
 export function Textarea({
@@ -18,6 +19,7 @@ export function Textarea({
   id,
   className,
   required,
+  size,
   ...props
 }: TextareaProps) {
   const generatedId = useId();
@@ -28,7 +30,7 @@ export function Textarea({
 
   return (
     <div className="bread-textarea">
-      <Label data-size="sm" htmlFor={textareaId} content={label} required={required} />
+      <Label data-size={size} htmlFor={textareaId} content={label} required={required} />
       <UiTextarea
         {...props}
         id={textareaId}

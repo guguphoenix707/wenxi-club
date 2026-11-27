@@ -23,7 +23,7 @@ const AddSingleForm = () => {
   const [notice, setNotice] = useState('');
   const ready = Boolean(trim(question));
 
-  /* value sync */ 
+  /* value sync */
   const changeQuestion = (value: string) => {
     setQuestion(value);
     setNotice('');
@@ -44,7 +44,7 @@ const AddSingleForm = () => {
     setNotice('');
   };
 
-    /* value sync end */ 
+    /* value sync end */
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();

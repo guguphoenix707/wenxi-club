@@ -1,0 +1,24 @@
+.bread-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.bread-label[data-size="sm"] {
+  font-size: 12px;
+}
+
+.bread-label-required,
+.bread-label-optional {
+  margin-left: 5px;
+  font-size: 10px;
+}
+
+.bread-label-required {
+  color: var(--danger);
+}
+
+.bread-label-optional {
+  color: #8f877a;
+  font-weight: 400;
+}
