@@ -60,7 +60,7 @@ const AddSingleForm = () => {
   return (
     <Card
       className={styles.card}
-      titleLeft={<ThemeBox>＋</ThemeBox>}
+      titleLeft={<ThemeBox className={styles.icon} theme="coral">＋</ThemeBox>}
       title="单题录入"
       description="点击添加后，当前全部内容会保存为一道题"
     >

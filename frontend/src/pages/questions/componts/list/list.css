@@ -12,15 +12,9 @@
 }
 
 .bread-list-index {
-  display: grid;
   width: 26px;
   height: 26px;
-  flex: none;
-  place-items: center;
-  border: var(--outline-width) solid var(--ink);
   border-radius: 9px;
-  background: #f0a29b;
-  box-shadow: var(--shadow-offset-sm);
   font-size: 10px;
   font-weight: 800;
 }
