@@ -3,6 +3,6 @@ import Input from '@/components/common/input';
 
 type PasswordInputProps = Omit<ComponentProps<typeof Input>, 'type'>;
 
-export function PasswordInput(props: PasswordInputProps) {
+export default function PasswordInput(props: PasswordInputProps) {
   return <Input type="password" {...props} />;
 }

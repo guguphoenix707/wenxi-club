@@ -13,7 +13,7 @@ type InputProps = Omit<ComponentProps<typeof UiInput>, 'name'> & {
   suffix?: ReactNode;
 };
 
-function Input({
+export function Input({
   label,
   error,
   hint,

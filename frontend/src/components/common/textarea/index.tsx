@@ -1,6 +1,7 @@
 import { useId, type ComponentProps, type ReactNode } from 'react';
 import { cn } from 'cn';
 import { Textarea as UiTextarea } from '@/components/ui/textarea';
+import { withFormField } from '@/components/common/with-form-field';
 import { Label } from '@/components/common/label';
 import type { Size } from '@/components/common/size';
 import './textarea.css';
@@ -13,7 +14,7 @@ type TextareaProps = ComponentProps<typeof UiTextarea> & {
   size?: Size;
 };
 
-export function Textarea({
+function Textarea({
   label,
   error,
   hint,
@@ -21,6 +22,7 @@ export function Textarea({
   className,
   required,
   size,
+  name,
   ...props
 }: TextareaProps) {
   const generatedId = useId();
@@ -35,6 +37,7 @@ export function Textarea({
       <UiTextarea
         {...props}
         id={textareaId}
+        name={name}
         required={required}
         className={cn('bread-textarea-native', className)}
         aria-invalid={error ? true : undefined}
@@ -45,3 +48,5 @@ export function Textarea({
     </div>
   );
 }
+
+export default withFormField(Textarea);

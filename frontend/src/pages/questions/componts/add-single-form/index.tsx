@@ -32,23 +32,24 @@ const AddSingleForm = () => {
       tags: '',
     },
   });
-  const body = useWatch({ control: form.control, name: 'body' });
+  const { control, subscribe, handleSubmit, setValue } = form;
+  const body = useWatch({ control, name: 'body' });
   const ready = Boolean(trim(body));
 
-  useEffect(() => form.subscribe({
+  useEffect(() => subscribe({
     formState: { values: true },
     callback: ({ type }) => {
       if (type === 'change') setNotice('');
     },
-  }), [form]);
+  }), [subscribe]);
 
-  const submit = form.handleSubmit((values) => {
+  const submit = handleSubmit((values) => {
     const nextBody = trim(values.body);
     if (!nextBody) return;
-    form.setValue('body', nextBody);
-    form.setValue('referenceAnswer', trim(values.referenceAnswer.replaceAll('\\n', '\n')));
-    form.setValue('category', trim(values.category));
-    form.setValue('tags', tagList(values.tags).join(', '));
+    setValue('body', nextBody);
+    setValue('referenceAnswer', trim(values.referenceAnswer.replaceAll('\\n', '\n')));
+    setValue('category', trim(values.category));
+    setValue('tags', tagList(values.tags).join(', '));
     setNotice(SAVE_PENDING_MESSAGE);
   });
 
