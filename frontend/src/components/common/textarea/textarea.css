@@ -1,0 +1,63 @@
+.bread-textarea {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  text-align: left;
+}
+
+.bread-textarea-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.bread-textarea-native {
+  width: 100%;
+  min-height: 138px;
+  padding: 18px;
+  border: var(--outline-width) solid var(--outline-strong);
+  border-radius: 15px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.85;
+  resize: vertical;
+  outline: none;
+  box-shadow: inset 0 2px 5px rgb(70 50 20 / 3.5%);
+}
+
+.bread-textarea-native:focus {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 17%, transparent);
+}
+
+.bread-textarea-native::placeholder {
+  color: #b0a89b;
+}
+
+.bread-textarea-native[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.bread-textarea-hint,
+.bread-textarea-error {
+  margin: 0;
+}
+
+.bread-textarea-hint {
+  color: #8d8578;
+  font-size: 10px;
+}
+
+.bread-textarea-error {
+  color: var(--danger);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 767px) {
+  .bread-textarea-native {
+    min-height: 220px;
+  }
+}
