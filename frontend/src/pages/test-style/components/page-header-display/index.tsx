@@ -30,7 +30,7 @@ export function PageHeaderDisplay() {
           <PageHeader
             title="学习统计"
             subtitle="LEARNING REPORT"
-            bottom={<span>回看自己的练习记录，<strong>关注真实进步</strong>。</span>}
+            bottom={'看见每一次温习积累起来的变化。'}
             right={<><Button variant="outline" onClick={() => setFeedback('已点击筛选示例。')}>筛选</Button><Button onClick={() => setFeedback('已点击导出示例，未导出实际数据。')}>导出记录</Button></>}
           />
         </div>

@@ -53,14 +53,14 @@ export function ButtonDisplay() {
     </section>
     <section className={styles.section} aria-labelledby="sizes-title">
       <h2 id="sizes-title">尺寸</h2>
-      <div className={styles.panel}>{sizes.map(size => <div key={size} className={styles.example}>
+      <div className={`${styles.panel} ${styles.row}`}>{sizes.map(size => <div key={size} className={styles.example}>
         <Button type="button" size={size} onClick={() => announce(`${size} 尺寸`)}>开始温习</Button><code>{size}</code>
       </div>)}</div>
     </section>
     <section className={styles.section} aria-labelledby="icons-title">
       <h2 id="icons-title">图标与组合</h2>
       <p>文字按钮里的图标作为装饰。</p>
-      <div className={styles.panel}>
+      <div className={`${styles.panel} ${styles.row}`}>
         <Button type="button" onClick={() => announce('开始温习')}><BookOpenCheck data-icon="inline-start" aria-hidden="true" />开始温习</Button>
         <Button type="button" variant="outline" onClick={() => announce('下一步')}>下一步<ArrowRight data-icon="inline-end" aria-hidden="true" /></Button>
       </div>

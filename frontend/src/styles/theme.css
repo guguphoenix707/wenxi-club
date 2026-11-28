@@ -10,12 +10,14 @@
 
   /* Contours describe visual strength, not a particular control type. */
   --outline: #d8c8ad;
+  --outline-lite: #e6d3b6;
   --outline-strong: #cdbb9f;
   --focus: #d88445;
 
   /* Brand emphasis and illustrations. */
   --accent: #f7aa4f;
   --accent-soft: #f8e7c3;
+  --accent-pale: #fbf0db;
   --accent-ink: #98683a;
   --coral: #ef8580;
   --orange: #f2ad4b;
