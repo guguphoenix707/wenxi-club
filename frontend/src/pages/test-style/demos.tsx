@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import { ButtonDisplay } from './components/button-display';
+import { ComboboxDisplay } from './components/combobox-display';
 import { InputDisplay } from './components/input-display';
 import { PageHeaderDisplay } from './components/page-header-display';
 
@@ -13,5 +14,6 @@ export type StyleDemo = {
 export const styleDemos: StyleDemo[] = [
   { id: 'button', label: 'button', Component: ButtonDisplay },
   { id: 'input', label: 'input', Component: InputDisplay },
+  { id: 'combobox', label: 'combobox', Component: ComboboxDisplay },
   { id: 'page-header', label: 'page-header', Component: PageHeaderDisplay },
 ];

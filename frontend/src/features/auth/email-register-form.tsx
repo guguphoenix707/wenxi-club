@@ -31,8 +31,7 @@ function EmailRegisterForm({
   const [resendAt, setResendAt] = useState(0);
   const [remaining, setRemaining] = useState(0);
   const locked = busy || sending;
-  const form = useFormContext<RegisterFormValues>();
-  const { getValues, handleSubmit, setValue } = form;
+  const { getValues, setValue } = useFormContext<RegisterFormValues>();
 
   useEffect(() => {
     if (!resendAt) return;
@@ -58,24 +57,23 @@ function EmailRegisterForm({
     }
   };
 
-  const submit = handleSubmit(async (values) => {
+  const submit = async (values: RegisterFormValues) => {
     if (locked) return;
-    const email = toLower(trim(values.email));
-    const otp = trim(values.otp);
+    const email = toLower(values.email);
     setValue('email', email);
-    setValue('otp', otp);
+    setValue('otp', values.otp);
     await onSubmit({
       email,
-      otp,
+      otp: values.otp,
       password: values.password,
     });
-  });
+  };
 
   return (
     <>
       <h2 id="login-title">注册邮箱账号</h2>
       <p>验证邮箱并设置密码，开始你的温习</p>
-      <Form
+      <Form<RegisterFormValues>
         busy={locked}
         error={error}
         onSubmit={submit}

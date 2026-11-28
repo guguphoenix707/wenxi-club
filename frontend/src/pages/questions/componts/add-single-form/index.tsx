@@ -24,7 +24,7 @@ function tagList(value: string) {
 
 const AddSingleForm = () => {
   const [notice, setNotice] = useState('');
-  const { control, subscribe, handleSubmit, setValue } = useFormContext<QuestionFormValues>();
+  const { control, subscribe, setValue } = useFormContext<QuestionFormValues>();
   const body = useWatch({ control, name: 'body' });
   const ready = Boolean(trim(body));
 
@@ -35,15 +35,14 @@ const AddSingleForm = () => {
     },
   }), [subscribe]);
 
-  const submit = handleSubmit((values) => {
-    const nextBody = trim(values.body);
-    if (!nextBody) return;
-    setValue('body', nextBody);
+  const submit = (values: QuestionFormValues) => {
+    if (!values.body) return;
+    setValue('body', values.body);
     setValue('referenceAnswer', trim(values.referenceAnswer.replaceAll('\\n', '\n')));
-    setValue('category', trim(values.category));
+    setValue('category', values.category);
     setValue('tags', tagList(values.tags).join(', '));
     setNotice(SAVE_PENDING_MESSAGE);
-  });
+  };
 
   return (
     <Card
@@ -52,7 +51,7 @@ const AddSingleForm = () => {
       title="单题录入"
       description="点击添加后，当前全部内容会保存为一道题"
     >
-      <Form className={styles.form} onSubmit={submit}>
+      <Form<QuestionFormValues> className={styles.form} onSubmit={submit}>
         <Textarea
           label="题目内容"
           name="body"

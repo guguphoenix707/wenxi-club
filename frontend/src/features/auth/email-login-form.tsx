@@ -1,4 +1,4 @@
-import { toLower, trim } from 'lodash-es';
+import { toLower } from 'lodash-es';
 import { useFormContext } from 'react-hook-form';
 import { Button } from '@/components/common/button';
 import { Form, WithForm } from '@/components/common/form';
@@ -18,23 +18,23 @@ type LoginFormValues = {
 };
 
 function EmailLoginForm({ busy = false, error, onSubmit }: EmailLoginFormProps) {
-  const { handleSubmit, setValue } = useFormContext<LoginFormValues>();
+  const { setValue } = useFormContext<LoginFormValues>();
 
-  const submit = handleSubmit(async (values) => {
+  const submit = async (values: LoginFormValues) => {
     if (busy) return;
-    const email = toLower(trim(values.email));
+    const email = toLower(values.email);
     setValue('email', email);
     await onSubmit({
       email,
       password: values.password,
     });
-  });
+  };
 
   return (
     <>
       <h2 id="login-title">邮箱密码登录</h2>
       <p>欢迎回来，继续把模糊变熟悉</p>
-      <Form
+      <Form<LoginFormValues>
         busy={busy}
         error={error}
         onSubmit={submit}

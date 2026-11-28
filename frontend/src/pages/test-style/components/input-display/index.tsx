@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { cn } from 'cn';
 import { Form, WithForm } from '@/components/common/form';
-import { Input } from '@/components/common/input';
+import InputField, { Input } from '@/components/common/input';
 import PasswordInput from '@/components/common/password-input';
 import { Button } from '@/components/common/button';
 import styles from '../button-display/button-display.module.css';
@@ -12,6 +12,28 @@ function PasswordSample() {
 }
 
 const ConnectedPasswordSample = WithForm(PasswordSample);
+
+type TitleFormValues = {
+  'demo-title': string;
+};
+
+function TitleForm({ onRead }: { onRead: (message: string) => void }) {
+  return (
+    <Form<TitleFormValues>
+      className={styles.panel}
+      actions={<Button type="submit">查看填写内容</Button>}
+      onSubmit={(values) => {
+        onRead(values['demo-title'] ? `已读取标题：${values['demo-title']}` : '标题为空。');
+      }}
+    >
+      <InputField name="demo-title" label="标题" placeholder="例如：二叉树遍历" />
+    </Form>
+  );
+}
+
+const ConnectedTitleForm = WithForm(TitleForm, {
+  defaultValues: { 'demo-title': '' },
+});
 
 export function InputDisplay() {
   const [feedback, setFeedback] = useState('填写并提交查看表单反馈。');
@@ -32,20 +54,9 @@ export function InputDisplay() {
         </div>
       </section>
       <section className={styles.section} aria-labelledby="input-form-title">
-        <h2 id="input-form-title">原生 Form</h2>
-        <p>提交时读取 FormData，不使用 react-hook-form。</p>
-        <Form
-          className={styles.panel}
-          actions={<Button type="submit">查看填写内容</Button>}
-          onSubmit={(event) => {
-            event.preventDefault();
-            const data = new FormData(event.currentTarget);
-            const title = String(data.get('demo-title') ?? '');
-            setFeedback(title.trim() ? `已读取标题：${title}` : '标题为空。');
-          }}
-        >
-          <Input name="demo-title" label="标题" placeholder="例如：二叉树遍历" />
-        </Form>
+        <h2 id="input-form-title">表单提交</h2>
+        <p>提交时去掉字符串首尾空白。</p>
+        <ConnectedTitleForm onRead={setFeedback} />
       </section>
       <p className={styles.feedback} role="status" aria-live="polite" aria-atomic="true">{feedback}</p>
     </div>
