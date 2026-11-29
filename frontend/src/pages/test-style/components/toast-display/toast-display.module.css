@@ -1,0 +1,11 @@
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  padding: clamp(18px, 4vw, 24px);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-card);
+  background: var(--paper);
+  box-shadow: var(--shadow-soft);
+}

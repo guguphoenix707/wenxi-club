@@ -1,0 +1,84 @@
+.bread-toaster:global([data-sonner-toaster][data-sonner-theme='light']) {
+  --normal-bg: var(--paper);
+  --normal-text: var(--ink);
+  --normal-border: var(--outline);
+  --border-radius: var(--radius-control, 12px);
+  font-family: inherit;
+}
+
+.bread-toaster :global([data-sonner-toast][data-styled='true']) {
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 42px 13px 14px;
+  box-shadow:
+    2px 2px 0 var(--normal-border),
+    var(--shadow-soft, 0 7px 24px rgb(80 62 35 / 6%));
+}
+
+.bread-toaster :global([data-sonner-toast][data-styled='true']) :global([data-title]) {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.bread-toaster :global([data-sonner-toast][data-styled='true']) :global([data-description]) {
+  margin-top: 3px;
+  color: var(--text-muted, #716e64);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.bread-toaster :global([data-sonner-toast][data-styled='true']) :global([data-icon]) {
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  color: var(--toast-tone, #716e64);
+}
+
+.bread-toaster :global([data-type='success']) {
+  --toast-tone: #36744f;
+}
+.bread-toaster :global([data-type='info']) {
+  --toast-tone: #2f697b;
+}
+.bread-toaster :global([data-type='warning']) {
+  --toast-tone: #91601d;
+}
+.bread-toaster :global([data-type='error']) {
+  --toast-tone: #a4433d;
+}
+
+.bread-toaster :global([data-sonner-toast][data-styled='true']) :global([data-close-button]) {
+  top: 8px;
+  right: 8px;
+  left: auto;
+  width: 28px;
+  height: 28px;
+  transform: none;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted, #716e64);
+}
+
+.bread-toaster
+  :global([data-sonner-toast][data-styled='true']:hover)
+  :global([data-close-button]:hover) {
+  background: var(--accent-soft, #f8e7c3);
+  color: var(--ink);
+}
+
+.bread-toaster-spinner {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bread-toaster-spinner {
+    animation: none;
+  }
+}
