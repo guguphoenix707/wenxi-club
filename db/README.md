@@ -14,4 +14,4 @@ npm run db:up
 npm run db:migrate
 ```
 
-脚本按文件名顺序执行 `db/migrations/*.sql`，并在 `schema_migrations` 记录已执行版本。当前只有 Better Auth 四张表：`users`、`auth_sessions`、`auth_accounts`、`auth_verifications`。业务表尚未建立。
+脚本按文件名顺序执行 `db/migrations/*.sql`，并在 `schema_migrations` 记录已执行版本。已有 Better Auth 四张表，以及单题添加使用的 `cards`、`card_review_states`。`user_settings` 和 `review_logs` 尚未建立。

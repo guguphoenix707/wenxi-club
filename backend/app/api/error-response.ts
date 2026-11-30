@@ -1,4 +1,3 @@
-import type { ServerResponse } from 'node:http';
 import { API_CODE, RATE_LIMIT_MESSAGE, SERVER_UNAVAILABLE_MESSAGE, type ApiData, type ApiEnvelope } from './error-messages.ts';
 
 function asRecord(value: unknown) {
@@ -49,44 +48,4 @@ export function normalizeApiJson(status: number, raw: string) {
   if (!next) return null;
   const encoded = JSON.stringify(next);
   return encoded === raw ? null : encoded;
-}
-
-function asBuffer(chunk: unknown) {
-  if (typeof chunk === 'string') return Buffer.from(chunk);
-  if (Buffer.isBuffer(chunk)) return chunk;
-  if (chunk instanceof Uint8Array) return Buffer.from(chunk);
-  return Buffer.from(String(chunk));
-}
-
-function asCallback(value: unknown) {
-  return typeof value === 'function' ? value as () => void : undefined;
-}
-
-export function installErrorBodyRewrite(res: ServerResponse) {
-  const chunks: Buffer[] = [];
-  const writeHead = res.writeHead.bind(res);
-  const end = res.end.bind(res);
-
-  // writeHead 的重载无法用一个函数字面量实现，这里只在发出响应头前去掉原 Content-Length。
-  res.writeHead = ((...args: Parameters<ServerResponse['writeHead']>) => {
-    res.removeHeader('content-length');
-    return writeHead(...args);
-  }) as typeof res.writeHead;
-
-  res.write = ((chunk: unknown, encoding?: unknown, callback?: unknown) => {
-    if (chunk !== undefined && chunk !== null && typeof chunk !== 'function') chunks.push(asBuffer(chunk));
-    const done = typeof encoding === 'function' ? encoding : callback;
-    asCallback(done)?.();
-    return true;
-  }) as typeof res.write;
-
-  res.end = ((chunk?: unknown, encoding?: unknown, callback?: unknown) => {
-    const done = asCallback(chunk) ?? asCallback(encoding) ?? asCallback(callback);
-    const replacement = chunk !== undefined && typeof chunk !== 'function';
-    if (!res.headersSent && replacement) chunks.length = 0;
-    if (replacement) chunks.push(asBuffer(chunk));
-    const raw = Buffer.concat(chunks);
-    const rewritten = normalizeApiJson(res.statusCode, raw.toString('utf8'));
-    return end(rewritten === null ? raw : Buffer.from(rewritten), done);
-  }) as typeof res.end;
 }

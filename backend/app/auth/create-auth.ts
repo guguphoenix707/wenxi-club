@@ -160,6 +160,8 @@ export function createAuthRuntime(config: AuthConfig, dependencies: { mailer?: M
     },
   });
   return {
+    auth,
+    pool,
     handler: toNodeHandler(auth),
     close: () => pool.end(),
   };
