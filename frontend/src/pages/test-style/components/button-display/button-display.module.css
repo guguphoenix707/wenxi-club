@@ -114,16 +114,6 @@
   font-size: 12px;
 }
 
-.spinner {
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 @media (max-width: 767px) {
   .panel {
     padding: 20px 16px;
@@ -136,12 +126,6 @@
 
   .feedback {
     bottom: 12px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .spinner {
-    animation: none;
   }
 }
 

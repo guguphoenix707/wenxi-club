@@ -3,6 +3,7 @@ import { ButtonDisplay } from './components/button-display';
 import { ComboboxDisplay } from './components/combobox-display';
 import { InputDisplay } from './components/input-display';
 import { PageHeaderDisplay } from './components/page-header-display';
+import { SpinnerDisplay } from './components/spinner-display';
 import { ToastDisplay } from './components/toast-display';
 
 export type StyleDemo = {
@@ -18,4 +19,5 @@ export const styleDemos: StyleDemo[] = [
   { id: 'combobox', label: 'combobox', Component: ComboboxDisplay },
   { id: 'page-header', label: 'page-header', Component: PageHeaderDisplay },
   { id: 'toast', label: 'toast', Component: ToastDisplay },
+  { id: 'spinner', label: 'spinner', Component: SpinnerDisplay },
 ];

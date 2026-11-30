@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, BookOpenCheck, LoaderCircle, Plus } from 'lucide-react';
+import { ArrowRight, BookOpenCheck, Plus } from 'lucide-react';
 import { Button } from '@/components/common/button';
+import { Spinner } from '@/components/common/spinner';
 import styles from './button-display.module.css';
 
 const variants = [
@@ -46,7 +47,7 @@ export function ButtonDisplay() {
             <th scope="row"><code>{variant}</code><small>{usage}</small></th>
             <td><Button type="button" variant={variant} onClick={() => announce(label)}>{label}</Button></td>
             <td><Button type="button" variant={variant} disabled>{label}</Button></td>
-            <td><Button type="button" variant={variant} disabled aria-busy="true"><LoaderCircle className={styles.spinner} aria-hidden="true" />处理中</Button></td>
+            <td><Button type="button" variant={variant} disabled aria-busy="true"><Spinner aria-hidden="true" />处理中</Button></td>
           </tr>)}</tbody>
         </table>
       </div>
@@ -70,7 +71,7 @@ export function ButtonDisplay() {
       <p>点击后模拟 1.5 秒等待，期间禁用按钮，完成后恢复。仅演示界面状态。</p>
       <div className={styles.panel}>
         <Button type="button" disabled={loading} aria-busy={loading} onClick={demonstrateLoading}>
-          {loading ? <LoaderCircle className={styles.spinner} aria-hidden="true" /> : <Plus aria-hidden="true" />}
+          {loading ? <Spinner aria-hidden="true" /> : <Plus aria-hidden="true" />}
           {loading ? '正在添加…' : '模拟添加题目'}
         </Button>
       </div>

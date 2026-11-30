@@ -1,0 +1,26 @@
+.bread-spinner-container {
+  position: relative;
+  isolation: isolate;
+}
+
+.bread-spinner-container-overlay {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--paper) 56%, transparent);
+  cursor: wait;
+}
+
+.bread-spinner-container-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-size: .875rem;
+}
+
+.bread-spinner-container-icon { color: var(--accent-ink); }
