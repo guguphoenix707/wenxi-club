@@ -8,7 +8,7 @@
 - `components/common` 的类名以品牌前缀 `bread-` 开头，原则上不靠 shadcn 的 `data-slot` 写样式。根类是 `bread-` 加组件名，如 `.bread-button`、`.bread-input`；零件接在后面，如 `.bread-input-label`。
 - 外部 `className` 只拼接，用已有的 `cn`，不在 JS 里按变体拼类名：`className={cn('bread-button', className)}`。条件类名写成 `cn({ 'bread-button-active': active }, className)`。变体和尺寸放在 `data-variant`、`data-size`，样式写成 `.bread-button[data-variant="default"]`。尺寸统一用 `components/common/size.ts` 的 `Size`：`xs`、`s`、`m`、`l`、`xl`。还没有样式的档位先不补。
 - 有明确业务收益时才引入三方包。已有依赖能完成的事，不再引入第二个库。
-- 异步界面明确处理加载、失败、空态；支持键盘操作、可访问标签和响应式布局。
+- 异步界面明确处理加载、失败、空态；支持键盘操作、可访问标签和响应式布局。请求进行中的界面用 `SpinnerContainer`，`loading` 用请求库的 `isPending`。页面不写 `busy`、`pending` 或 `ready` 去禁用输入、改按钮文案。
 - 不在浏览器调用需要私密密钥的模型 API；接口返回值在边界验证，不默默修正后端业务数据。
 - 错误文案由后端放在 `err.msg`。前端不按 `code` 另备文案表，`code` 原样放在 `ApiError` 上，调用方自行匹配。读不到 `msg` 时用 `src/constants/error-messages.ts` 里的兜底句。通知里的错误提示也放在这个常量文件。
 - `src/lib/api` 的 `requestJson` 是唯一的响应入口。`code` 为 0 时返回 `data`。业务失败 reject `ApiError`。超时 reject `TimeoutError`，其他网络失败 reject `NetworkError`。这三种失败由 `requestJson` 弹出错误通知，页面不必再显示同一句。业务方法直接返回要消费的数据，不判断成功标记。

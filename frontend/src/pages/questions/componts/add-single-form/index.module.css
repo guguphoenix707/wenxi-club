@@ -34,18 +34,10 @@
 
 .footer {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
+  justify-content: flex-end;
   margin-top: 23px;
   padding-top: 20px;
   border-top: 1px dashed var(--outline);
-}
-
-.note {
-  margin: 0;
-  color: #8e877a;
-  font-size: 11px;
 }
 
 @media (max-width: 767px) {
@@ -59,13 +51,5 @@
 
   .fields {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .footer {
-    align-items: stretch;
-  }
-
-  .note {
-    max-width: 48%;
   }
 }

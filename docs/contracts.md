@@ -41,7 +41,7 @@
 
 `{"code":0,"data":{"emailPassword":true,"wechat":false},"err":{"msg":""}}`
 
-`wechat` 为 true 当且仅当微信凭据成对配置。
+`wechat` 为 true 当且仅当微信凭据成对配置。其他方法返回 405，并附带 `Allow: GET, HEAD`。
 
 ### 邮箱注册
 
