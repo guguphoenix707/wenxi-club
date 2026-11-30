@@ -1,0 +1,20 @@
+---
+description: 请求进行中用 SpinnerContainer，页面不自己画 pending
+alwaysApply: true
+---
+
+# 请求进行中
+
+页面不自己维护加载中的界面。不写 `busy`、`pending`，也不按字段是否填完计算 `ready` 来禁用提交。
+
+- 进行中的状态用请求库给出的 `isPending`。
+- 把正在等待的区域包进 `SpinnerContainer`，`loading` 传 `isPending`。遮罩和 `inert` 由它负责。
+- 空值交给表单校验，以及提交回调里对数据的判断。
+
+```tsx
+<SpinnerContainer loading={isPending} label="正在添加…">
+  <Form onSubmit={submit}>
+    <Button type="submit">添加到题库 →</Button>
+  </Form>
+</SpinnerContainer>
+```
