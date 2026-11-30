@@ -1,7 +1,6 @@
 import { toast } from 'sonner';
 import { Button } from '@/components/common/button';
 import { PageHeader } from '@/components/common/page-header';
-import { Toaster } from '@/components/common/toast';
 import styles from './toast-display.module.css';
 
 const toastExamples = [
@@ -34,7 +33,6 @@ export function ToastDisplay() {
         ))}
         <Button variant="outline" onClick={demonstrateLoading}>加载中 <code>loading</code></Button>
       </section>
-      <Toaster position="top-right" />
     </>
   );
 }

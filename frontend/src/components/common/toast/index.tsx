@@ -2,7 +2,7 @@ import { CircleCheck, CircleX, Info, LoaderCircle, TriangleAlert } from 'lucide-
 import { Toaster as Sonner, type ToasterProps } from 'sonner';
 import styles from './toast.module.css';
 
-export function Toaster({ position = 'bottom-right' }: Pick<ToasterProps, 'position'>) {
+export function Toaster({ position = 'top-right' }: Pick<ToasterProps, 'position'>) {
   return (
     <Sonner
       className={styles['bread-toaster']}
@@ -20,7 +20,9 @@ export function Toaster({ position = 'bottom-right' }: Pick<ToasterProps, 'posit
         info: <Info size={18} aria-hidden="true" />,
         warning: <TriangleAlert size={18} aria-hidden="true" />,
         error: <CircleX size={18} aria-hidden="true" />,
-        loading: <LoaderCircle className={styles['bread-toaster-spinner']} size={18} aria-hidden="true" />,
+        loading: (
+          <LoaderCircle className={styles['bread-toaster-spinner']} size={18} aria-hidden="true" />
+        ),
       }}
     />
   );

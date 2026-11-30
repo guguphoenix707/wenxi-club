@@ -1,3 +1,4 @@
+import { failToast } from '@/components/common/toast/util';
 import { FALLBACK_MESSAGE, NETWORK_MESSAGE, TIMEOUT_MESSAGE } from '@/constants/error-messages';
 
 export class ApiError extends Error {
@@ -53,6 +54,10 @@ function isTimeout(error: unknown) {
   return error instanceof Error && error.name === 'TimeoutError';
 }
 
+function isAbort(error: unknown) {
+  return error instanceof Error && error.name === 'AbortError';
+}
+
 export async function requestJson(input: RequestInfo | URL, init?: RequestInit): Promise<unknown> {
   let response: Response;
   try {
@@ -61,12 +66,16 @@ export async function requestJson(input: RequestInfo | URL, init?: RequestInit):
       signal: init?.signal ?? AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
   } catch (error) {
-    if (isTimeout(error)) throw new TimeoutError();
-    throw new NetworkError();
+    if (isAbort(error)) throw new NetworkError();
+    const failure = isTimeout(error) ? new TimeoutError() : new NetworkError();
+    failToast(failure.message);
+    throw failure;
   }
 
   const body = await readBody(response);
   const code = isRecord(body) && 'code' in body ? body.code : null;
   if (code === 0) return isRecord(body) ? body.data : null;
-  throw new ApiError(readMessage(body), code);
+  const failure = new ApiError(readMessage(body), code);
+  failToast(failure.message);
+  throw failure;
 }
