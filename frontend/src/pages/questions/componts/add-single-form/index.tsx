@@ -15,7 +15,7 @@ import { successToast } from '@/components/common/toast/util';
 const SAVED_MESSAGE = '已添加 1 道题';
 
 type QuestionFormValues = {
-  body: string;
+  title: string;
   referenceAnswer: string;
   category: string;
   tags: string;
@@ -36,14 +36,15 @@ const AddSingleForm = () => {
   });
 
   const submit = (values: QuestionFormValues) => {
-    if (!values.body) return;
+    if (!values.title) return;
     const referenceAnswer = trim(values.referenceAnswer.replaceAll('\\n', '\n'));
     const tags = tagList(values.tags);
     setValue('referenceAnswer', referenceAnswer);
     setValue('category', values.category);
     setValue('tags', tags.join(', '));
     mutate({
-      body: values.body,
+      title: values.title,
+      body: '',
       referenceAnswer,
       category: values.category,
       tags,
@@ -61,7 +62,7 @@ const AddSingleForm = () => {
         <Form<QuestionFormValues> className={styles.form} onSubmit={submit}>
           <Textarea
             label="题目内容"
-            name="body"
+            name="title"
             placeholder={'例如：请结合项目经历说明，\n你是如何定位并解决一次线上性能问题的？'}
             required
             hint={<>
@@ -107,7 +108,7 @@ const AddSingleForm = () => {
 
 export default WithForm(AddSingleForm, {
   defaultValues: {
-    body: '',
+    title: '',
     referenceAnswer: '',
     category: '',
     tags: '',

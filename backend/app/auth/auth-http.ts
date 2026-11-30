@@ -31,10 +31,11 @@ export class AuthHttp implements OnModuleInit {
   }
 
   private async forward(request: FastifyRequest, reply: FastifyReply) {
-    if (!this.runtime) return reply.code(503).send(errorEnvelope(API_CODE.NOT_OPEN, '登录服务未配置'));
     if (requestPath(request) === '/api/auth/login-methods') return reply.callNotFound();
     try {
-      const response = await this.runtime.auth.handler(toWebRequest(request));
+      const runtime = this.runtime;
+      if (!runtime) throw new Error('Auth runtime missing');
+      const response = await runtime.auth.handler(toWebRequest(request));
       await sendAuthResponse(reply, response);
     } catch (error) {
       const requestId = String(reply.getHeader('x-request-id') ?? '');

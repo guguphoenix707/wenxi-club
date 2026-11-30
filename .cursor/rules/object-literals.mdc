@@ -1,0 +1,26 @@
+---
+description: 对象能简写就简写，只使用一次的值直接写在字段上
+alwaysApply: true
+---
+
+# 对象写法
+
+字段名和值同名时用简写。值只在这一处使用时，直接写在对象里，不先赋给同名变量。后面还要再用的值，才先取名字。
+
+可选文本先做规范化，空字符串用 `|| null` 变成空值。
+
+```ts
+// 不要
+const category = normalizeWhitespace(input.category) || null;
+const tags = uniqueTrimmed(input.tags);
+save({ category, tags, title: body, titleHash: titleHash(body) });
+
+// 要
+save({
+  category: normalizeWhitespace(input.category) || null,
+  tags: uniqueTrimmed(input.tags),
+  title: body,
+  body,
+  titleHash: titleHash(body),
+});
+```
