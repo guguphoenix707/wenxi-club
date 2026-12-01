@@ -1,3 +1,5 @@
+import { createAuthRuntime } from '../app/auth/create-auth.ts';
+import { SessionService } from '../app/auth/session.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { hasWeChatAuth, readAuthConfig } from '../app/config.ts';
@@ -114,4 +116,32 @@ test('auth routes return AUTH_NOT_CONFIGURED when env is missing', async (t) => 
   assert.deepEqual(await loginMethods.json(), { code: 40100, data: null, err: { msg: '登录服务未配置' } });
   const health = await fetch(`${base}/api/health`);
   assert.equal(health.status, 200);
+});
+
+test('session reader checks the current account status before returning a user', async (t) => {
+  const config = readAuthConfig(coreAuthEnv);
+  assert.ok(config);
+  const runtime = createAuthRuntime(config);
+  t.after(() => runtime.close());
+  const sessions = new SessionService(runtime);
+  let session: { user: { id: string } } | null = { user: { id: 'user-1' } };
+  const getSession = t.mock.method(runtime.auth.api, 'getSession', async () => session);
+  const query = t.mock.method(runtime.pool, 'query', async () => ({ rows: [{ status: 'active' }] }));
+  assert.deepEqual(await sessions.getCurrentUser({ cookie: 'session=test' }), { id: 'user-1' });
+  assert.equal(getSession.mock.calls[0]?.arguments[0]?.headers.get('cookie'), 'session=test');
+  assert.deepEqual(query.mock.calls[0]?.arguments, ['SELECT status FROM users WHERE id = $1', ['user-1']]);
+
+  query.mock.mockImplementation(async () => ({ rows: [{ status: 'disabled' }] }));
+  assert.equal(await sessions.getCurrentUser({}), null);
+  query.mock.mockImplementation(async () => ({ rows: [] }));
+  assert.equal(await sessions.getCurrentUser({}), null);
+
+  query.mock.mockImplementation(async () => { throw new Error('database unavailable'); });
+  await assert.rejects(sessions.getCurrentUser({}), /database unavailable/);
+
+  session = null;
+  const calls = query.mock.callCount();
+  assert.equal(await sessions.getCurrentUser({ 'x-user-id': 'user-1' }), null);
+  assert.equal(query.mock.callCount(), calls);
+  assert.equal(await new SessionService(null).getCurrentUser({}), null);
 });

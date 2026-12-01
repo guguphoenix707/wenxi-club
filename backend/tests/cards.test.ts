@@ -1,3 +1,4 @@
+import { parseListCards } from '../app/contracts/list-cards.ts';
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
 import { test } from 'node:test';
@@ -21,6 +22,9 @@ const coreAuthEnv = {
 function memoryCards() {
   const saved: NewCard[] = [];
   const repository: CardRepository = {
+    async list(_userId, input) {
+      return { items: [], page: input.page, pageSize: input.pageSize, total: 0 };
+    },
     async create(card) {
       if (card.userId === 'disabled') return { ok: false, reason: 'inactive' };
       if (card.userId === 'missing') return { ok: false, reason: 'missing' };
@@ -275,6 +279,30 @@ test('creating a card stores the card and its review state together', async () =
     });
     assert.notEqual(other.id, created.id);
 
+    const list = await service.list(userId, parseListCards({}));
+    assert.deepEqual(list, {
+      items: [{ id: created.id, title: created.title, category: 'JavaScript',
+        tags: ['高频', '基础'], stage: 'new', nextReviewAt: null }],
+      page: 1, pageSize: 20, total: 1,
+    });
+    assert.deepEqual(await service.list(userId, parseListCards({ page: 2, pageSize: 1 })),
+      { items: [], page: 2, pageSize: 1, total: 1 });
+    assert.equal((await service.list(userId, parseListCards({ keyword: '事件', category: 'JavaScript' }))).total, 1);
+    for (const filter of [{ keyword: '%' }, { keyword: "' OR true --" }, { category: 'Python' }]) {
+      assert.equal((await service.list(userId, parseListCards(filter))).total, 0);
+    }
+    const secondCard = await service.create(userId, parseCreateCard({ title: '第二道分页题' }));
+    await pool.query("UPDATE cards SET created_at = '2020-01-01T00:00:00Z' WHERE id = $1", [created.id]);
+    const firstPage = await service.list(userId, parseListCards({ pageSize: 1 }));
+    const secondPage = await service.list(userId, parseListCards({ page: 2, pageSize: 1 }));
+    assert.equal(firstPage.total, 2);
+    assert.equal(firstPage.items[0]?.id, secondCard.id);
+    assert.equal(secondPage.items[0]?.id, created.id);
+    await pool.query('UPDATE cards SET deleted_at = now() WHERE id = $1', [secondCard.id]);
+    await pool.query('UPDATE cards SET deleted_at = now() WHERE id = $1', [created.id]);
+    assert.equal((await service.list(userId, parseListCards({}))).total, 0);
+
+
     await assert.rejects(
       () => service.create(disabledId, { title: '不能保存', referenceAnswer: '', category: '', tags: [] }),
       { message: '账号已停用' },
@@ -295,4 +323,35 @@ test('creating a card stores the card and its review state together', async () =
     }
     await pool.end();
   }
+});
+
+
+test('list validates pagination and filter types', () => {
+  assert.deepEqual(parseListCards({}), { page: 1, pageSize: 20, keyword: '', category: '' });
+  for (const value of [null, [], { page: 0 }, { page: 1.5 }, { page: '1' },
+    { pageSize: 101 }, { pageSize: 0 }, { keyword: [] }, { category: 1 },
+    { page: Number.MAX_SAFE_INTEGER, pageSize: 100 }]) {
+    assert.throws(() => parseListCards(value), { message: '请求参数不正确' });
+  }
+});
+
+test('list requires a session, ignores client userId and returns the list envelope', async (t) => {
+  const repository = memoryCards().repository;
+  repository.list = async (userId, input) => {
+    assert.equal(userId, 'user-1');
+    assert.deepEqual(input, { page: 1, pageSize: 20, keyword: '', category: '' });
+    return { items: [], page: 1, pageSize: 20, total: 0 };
+  };
+  const url = await listen(t, coreAuthEnv, { readUserId: async () => 'user-1', cards: repository });
+  const request = (base: string, body: object) => fetch(`${base}/api/cards/list`, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+  });
+  const response = await request(url, { userId: 'someone-else' });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {
+    code: 0, data: { items: [], page: 1, pageSize: 20, total: 0 }, err: { msg: '' },
+  });
+  assert.equal((await request(url, { pageSize: 101 })).status, 400);
+  const signedOut = await listen(t, coreAuthEnv, { readUserId: async () => null, cards: repository });
+  assert.equal((await request(signedOut, {})).status, 401);
 });

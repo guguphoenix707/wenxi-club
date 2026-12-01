@@ -74,7 +74,7 @@ export async function requestJson<T>(input: RequestInfo | URL, init?: JsonReques
       headers: { 'Content-Type': 'application/json' },
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       ...(init || {}),
-      body: isEmpty(init?.body) ? undefined : JSON.stringify(init.body),
+      body: isEmpty(init?.body) ? undefined : JSON.stringify(init?.body),
     });
   } catch (error) {
     if (isAbort(error)) throw new NetworkError();
