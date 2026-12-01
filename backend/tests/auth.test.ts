@@ -98,9 +98,12 @@ test('mutating requests reject a foreign origin before the handler', async (t) =
   const response = await fetch(`${base}/api/auth/sign-in/email`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', origin: 'https://evil.example' },
-    body: '{}',
+    // The origin gate must run before parsing even an invalid JSON body.
+    body: '{',
   });
   assert.equal(response.status, 400);
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  assert.ok(response.headers.get('x-request-id'));
   assert.deepEqual(await response.json(), { code: 40000, data: null, err: { msg: '请求来源不正确' } });
 });
 

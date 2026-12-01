@@ -1,3 +1,5 @@
+import { ForbiddenException, UnauthorizedException } from '@nestjs/common';
+import { httpFailure } from '../app/http/api-exception-filter.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { API_CODE, RATE_LIMIT_MESSAGE, SERVER_UNAVAILABLE_MESSAGE } from '../app/api/error-messages.ts';
@@ -104,4 +106,23 @@ test('sign-in validation errors leave the server as a business failure', async (
     data: null,
     err: { msg: '请求参数不正确' },
   });
+});
+
+
+test('exception mapping handles non-errors and preserves authorization status', () => {
+  for (const error of [null, undefined, 'failure', new Error('private database details')]) {
+    assert.deepEqual(httpFailure(error, '/api/cards/list'), {
+      status: 500,
+      envelope: { code: API_CODE.SERVER, data: null, err: { msg: '服务暂时不可用，请稍后重试' } },
+    });
+  }
+  for (const [exception, status, message] of [
+    [new UnauthorizedException(), 401, '请先登录'],
+    [new ForbiddenException(), 403, '暂无权限'],
+  ] as const) {
+    assert.deepEqual(httpFailure(exception, '/api/cards/list'), {
+      status, envelope: { code: API_CODE.NOT_OPEN, data: null, err: { msg: message } },
+    });
+  }
+  assert.equal(httpFailure(null, '/api/auth/get-session').envelope.err.msg, SERVER_UNAVAILABLE_MESSAGE);
 });

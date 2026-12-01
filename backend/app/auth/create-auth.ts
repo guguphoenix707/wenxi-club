@@ -1,5 +1,5 @@
+import { createPrismaClient } from '../database/prisma.ts';
 import { betterAuth } from 'better-auth';
-import { toNodeHandler } from 'better-auth/node';
 import { Pool } from 'pg';
 import type { AuthConfig } from '../config.ts';
 import { hasWeChatAuth } from '../config.ts';
@@ -11,6 +11,7 @@ import { mapWeChatProfileToUser } from './wechat-profile.ts';
 
 export function createAuthRuntime(config: AuthConfig, dependencies: { mailer?: Mailer } = {}) {
   const pool = new Pool({ connectionString: config.databaseUrl, max: 10 });
+  const prisma = createPrismaClient(pool);
   const mailer = dependencies.mailer ?? createMailer();
   const wechatEnabled = hasWeChatAuth(config);
   const auth = betterAuth({
@@ -162,7 +163,13 @@ export function createAuthRuntime(config: AuthConfig, dependencies: { mailer?: M
   return {
     auth,
     pool,
-    handler: toNodeHandler(auth),
-    close: () => pool.end(),
+    prisma,
+    close: async () => {
+      try {
+        await prisma.$disconnect();
+      } finally {
+        await pool.end();
+      }
+    },
   };
 }

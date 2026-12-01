@@ -21,3 +21,6 @@ yarn-error.log*
 .idea/
 coverage/
 deploy/ops-log/
+
+# Prisma client is generated from the checked-in schema.
+/backend/app/generated/prisma/

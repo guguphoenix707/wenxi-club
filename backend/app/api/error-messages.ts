@@ -19,16 +19,16 @@ export type ApiData =
   | null
   | ApiData[];
 
-export type ApiEnvelope = {
+export type ApiEnvelope<T = ApiData> = {
   code: number;
-  data?: ApiData;
-  err?: { msg: string };
+  data: T;
+  err: { msg: string };
 };
 
-export function successEnvelope(data: ApiData): ApiEnvelope {
+export function successEnvelope<T extends ApiData>(data: T): ApiEnvelope<T> {
   return { code: API_CODE.OK, data, err: { msg: '' } };
 }
 
-export function errorEnvelope(code: number, message: string): ApiEnvelope {
+export function errorEnvelope(code: number, message: string): ApiEnvelope<null> {
   return { code, data: null, err: { msg: message } };
 }

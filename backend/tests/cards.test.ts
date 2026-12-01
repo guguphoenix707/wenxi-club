@@ -1,3 +1,4 @@
+import { createPrismaClient } from '../app/database/prisma.ts';
 import { parseListCards } from '../app/contracts/list-cards.ts';
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
@@ -201,7 +202,8 @@ test('cards are unavailable until login is configured', async (t) => {
 
 test('creating a card stores the card and its review state together', async () => {
   const pool = new Pool({ connectionString: databaseUrl, max: 2, connectionTimeoutMillis: 2000 });
-  const service = createCardService(createCardRepository(pool));
+  const prisma = createPrismaClient(pool);
+  const service = createCardService(createCardRepository(prisma));
   const userIds: string[] = [];
   const insertUser = async (status: string) => {
     const email = `card-${randomUUID()}@example.com`;
@@ -291,7 +293,18 @@ test('creating a card stores the card and its review state together', async () =
     for (const filter of [{ keyword: '%' }, { keyword: "' OR true --" }, { category: 'Python' }]) {
       assert.equal((await service.list(userId, parseListCards(filter))).total, 0);
     }
-    const secondCard = await service.create(userId, parseCreateCard({ title: '第二道分页题' }));
+    const secondCard = await service.create(userId, parseCreateCard({ title: '第二道分页题 100%_\\ Path' }));
+    for (const keyword of ['100%', '%_', '\\', 'path']) {
+      const matching = await service.list(userId, parseListCards({ keyword }));
+      assert.equal(matching.total, 1);
+      assert.equal(matching.items[0]?.id, secondCard.id);
+    }
+    await pool.query(`UPDATE card_review_states SET stage = 'review', stability = 1, difficulty = 5,
+      last_reviewed_at = '2026-01-01T00:00:00Z', next_review_at = '2026-01-02T00:00:00Z',
+      algorithm_version = 'test' WHERE card_id = $1`, [secondCard.id]);
+    const scheduled = await service.list(userId, parseListCards({ keyword: '第二道' }));
+    assert.equal(scheduled.items[0]?.stage, 'review');
+    assert.equal(scheduled.items[0]?.nextReviewAt, '2026-01-02T00:00:00.000Z');
     await pool.query("UPDATE cards SET created_at = '2020-01-01T00:00:00Z' WHERE id = $1", [created.id]);
     const firstPage = await service.list(userId, parseListCards({ pageSize: 1 }));
     const secondPage = await service.list(userId, parseListCards({ page: 2, pageSize: 1 }));
@@ -321,6 +334,9 @@ test('creating a card stores the card and its review state together', async () =
       await pool.query('DELETE FROM cards WHERE user_id = $1', [userId]);
       await pool.query('DELETE FROM users WHERE id = $1', [userId]);
     }
+    await prisma.$disconnect();
+    // Disconnecting Prisma must not close Better Auth's shared pool.
+    await pool.query('SELECT 1');
     await pool.end();
   }
 });
@@ -354,4 +370,19 @@ test('list requires a session, ignores client userId and returns the list envelo
   assert.equal((await request(url, { pageSize: 101 })).status, 400);
   const signedOut = await listen(t, coreAuthEnv, { readUserId: async () => null, cards: repository });
   assert.equal((await request(signedOut, {})).status, 401);
+});
+
+
+test('unexpected list failures use the common error response', async (t) => {
+  const repository = memoryCards().repository;
+  repository.list = async () => { throw null; };
+  const url = await listen(t, coreAuthEnv, { readUserId: async () => 'user-1', cards: repository });
+  const response = await fetch(`${url}/api/cards/list`, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}',
+  });
+  assert.equal(response.status, 500);
+  assert.ok(response.headers.get('x-request-id'));
+  assert.deepEqual(await response.json(), {
+    code: API_CODE.SERVER, data: null, err: { msg: '服务暂时不可用，请稍后重试' },
+  });
 });

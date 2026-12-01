@@ -3,7 +3,7 @@ import ts from 'typescript-eslint';
 import eslintConfigPrettier from 'eslint-config-prettier/flat';
 
 export default defineConfig([
-  globalIgnores(['dist/**']),
+  globalIgnores(['dist/**', 'app/generated/**']),
   ...ts.configs.recommended,
   {
     files: ['**/*.{ts,tsx}'],

@@ -15,7 +15,9 @@
 - backend/app/auth：Better Auth 配置、Fastify 上的 `/api/auth`、会话守卫、邮箱验证码注册、微信资料映射与会话策略。
 - backend/app/mail：事务邮件。五项腾讯云 SES 配置齐全时发信，否则本地写日志。
 - backend/app/service：业务编排。
-- backend/app/repository：数据库访问。
+- backend/app/repository：通过 Prisma 访问业务数据库。
+- backend/app/database：Prisma 客户端与现有 pg 连接池适配。
+- backend/prisma/schema.prisma：数据库模型映射，生成代码不提交；结构迁移仍由 db/ 管理。
 - backend/app/contracts：接口结构与校验。
 - backend/app/ai：内部模型能力。
 - backend/tests：服务测试。

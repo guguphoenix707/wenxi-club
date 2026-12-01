@@ -1,0 +1,133 @@
+// SQL migrations in db/migrations are the sole authority for database changes.
+// Do not use Prisma Migrate or db push with this schema.
+generator client {
+  provider        = "prisma-client"
+  output          = "../app/generated/prisma"
+  previewFeatures = ["partialIndexes"]
+  moduleFormat    = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model AuthAccount {
+  id                    String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  accountId             String    @map("account_id")
+  providerId            String    @map("provider_id")
+  userId                String    @map("user_id") @db.Uuid
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  idToken               String?   @map("id_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at") @db.Timestamptz(6)
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at") @db.Timestamptz(6)
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([providerId, accountId], map: "auth_accounts_provider_account_uk")
+  @@index([userId])
+  @@map("auth_accounts")
+}
+
+model AuthSession {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+  token     String   @unique(map: "auth_sessions_token_uk")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  userId    String   @map("user_id") @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([userId])
+  @@map("auth_sessions")
+}
+
+model AuthVerification {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  identifier String
+  value      String
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz(6)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@index([identifier])
+  @@map("auth_verifications")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model CardReviewState {
+  cardId           String    @id @map("card_id") @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  stage            String    @default("new") @db.VarChar(24)
+  stability        Float?
+  difficulty       Float?
+  learningStep     Int       @default(0) @map("learning_step")
+  lastRating       String?   @map("last_rating") @db.VarChar(16)
+  lastReviewedAt   DateTime? @map("last_reviewed_at") @db.Timestamptz(6)
+  nextReviewAt     DateTime? @map("next_review_at") @db.Timestamptz(6)
+  version          BigInt    @default(0)
+  algorithmVersion String?   @map("algorithm_version") @db.VarChar(32)
+  updatedAt        DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  card             Card      @relation(fields: [userId, cardId], references: [userId, id], onDelete: NoAction, onUpdate: NoAction, map: "card_review_states_owner_fk")
+
+  @@index([userId, nextReviewAt, cardId], map: "card_review_states_due_idx")
+  @@map("card_review_states")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model Card {
+  id              String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId          String            @map("user_id") @db.Uuid
+  category        String?
+  tags            String[]          @default([])
+  title           String
+  referenceAnswer String            @default("") @map("reference_answer")
+  imageKeys       String[]          @default([]) @map("image_keys")
+  links           String[]          @default([])
+  titleHash       String            @map("title_hash") @db.Char(64)
+  version         BigInt            @default(1)
+  createdAt       DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime          @default(now()) @map("updated_at") @db.Timestamptz(6)
+  deletedAt       DateTime?         @map("deleted_at") @db.Timestamptz(6)
+  reviewStates    CardReviewState[]
+  user            User              @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([userId, titleHash], map: "cards_active_title_uk", where: raw("(deleted_at IS NULL)"))
+  @@unique([userId, id], map: "cards_owner_key")
+  @@index([userId, category], map: "cards_active_category_idx", where: raw("(deleted_at IS NULL)"))
+  @@index([userId, createdAt(sort: Desc), id(sort: Desc)], map: "cards_active_created_idx", where: raw("(deleted_at IS NULL)"))
+  @@map("cards")
+}
+
+model SchemaMigration {
+  version   String   @id
+  appliedAt DateTime @default(now()) @map("applied_at") @db.Timestamptz(6)
+
+  @@map("schema_migrations")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model User {
+  id               String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nickname         String
+  email            String        @unique(map: "users_email_uk")
+  emailVerified    Boolean       @default(false) @map("email_verified")
+  avatarUrl        String?       @map("avatar_url")
+  status           String        @default("active") @db.VarChar(16)
+  wechatUnionid    String?       @map("wechat_unionid")
+  wechatPlatformId String?       @map("wechat_platform_id")
+  lastLoginAt      DateTime?     @map("last_login_at") @db.Timestamptz(6)
+  createdAt        DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime      @default(now()) @map("updated_at") @db.Timestamptz(6)
+  authAccounts     AuthAccount[]
+  authSessions     AuthSession[]
+  cards            Card[]
+
+  @@unique([wechatPlatformId, wechatUnionid], map: "users_wechat_identity_uk", where: raw("((wechat_unionid IS NOT NULL) AND (wechat_platform_id IS NOT NULL))"))
+  @@map("users")
+}
