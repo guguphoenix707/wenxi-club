@@ -1,10 +1,9 @@
 import { CanActivate, ExecutionContext, Inject, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { FastifyRequest } from 'fastify';
-import { API_CODE } from '../api/error-messages.ts';
-import { AppError } from '../app-error.ts';
 import { READ_USER_ID, type ReadUserId } from '../http/tokens.ts';
 import { IS_PUBLIC_KEY } from './is-public.ts';
+import { loginRequired } from './session.ts';
 import type { AuthenticatedUser } from './current-user.ts';
 
 type RequestWithUser = FastifyRequest & {
@@ -28,7 +27,7 @@ export class SessionGuard implements CanActivate {
     const path = request.url?.split('?')[0] ?? '';
     if (isPublic || path === '/api/health' || path === '/api/auth' || path.startsWith('/api/auth/')) return true;
     const userId = await this.readUserId(request.headers);
-    if (!userId) throw new AppError(401, API_CODE.NOT_OPEN, '请先登录');
+    if (!userId) loginRequired();
     request.user = { id: userId };
     return true;
   }

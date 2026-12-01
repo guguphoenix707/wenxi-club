@@ -1,12 +1,10 @@
 import assert from 'node:assert/strict';
-import { createServer } from 'node:http';
-import { once } from 'node:events';
 import { test } from 'node:test';
-import { createHandler } from '../app/api/handler.ts';
 import { API_CODE, RATE_LIMIT_MESSAGE, SERVER_UNAVAILABLE_MESSAGE } from '../app/api/error-messages.ts';
 import { normalizeApiJson } from '../app/api/error-response.ts';
 import { APIError } from 'better-auth/api';
 import { replaceLibraryAuthError } from '../app/auth/api-error.ts';
+import { listen } from './http.ts';
 
 test('a declared numeric code is wrapped without a catalog lookup', () => {
   for (const code of [API_CODE.BUSINESS_RULE, String(API_CODE.BUSINESS_RULE)]) {
@@ -75,24 +73,12 @@ test('redirects and non-json bodies are left unchanged', () => {
 });
 
 test('get-session without a cookie is an empty success', async (t) => {
-  const { handler, close } = createHandler({
+  const base = await listen(t, {
     DATABASE_URL: 'postgres://wenxi:wenxi@127.0.0.1:5432/wenxi',
     BETTER_AUTH_SECRET: 'local-dev-better-auth-secret-key-32',
     BETTER_AUTH_URL: 'http://localhost:3000',
   });
-  const server = createServer(handler);
-  server.listen(0, '127.0.0.1');
-  await once(server, 'listening');
-  t.after(async () => {
-    await new Promise<void>((resolve, reject) => {
-      server.closeAllConnections();
-      server.close((error) => error ? reject(error) : resolve());
-    });
-    await close();
-  });
-  const address = server.address();
-  assert.ok(address && typeof address !== 'string');
-  const response = await fetch(`http://127.0.0.1:${address.port}/api/auth/get-session`);
+  const response = await fetch(`${base}/api/auth/get-session`);
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
     code: API_CODE.OK,
@@ -102,24 +88,12 @@ test('get-session without a cookie is an empty success', async (t) => {
 });
 
 test('sign-in validation errors leave the server as a business failure', async (t) => {
-  const { handler, close } = createHandler({
+  const base = await listen(t, {
     DATABASE_URL: 'postgres://wenxi:wenxi@127.0.0.1:5432/wenxi',
     BETTER_AUTH_SECRET: 'local-dev-better-auth-secret-key-32',
     BETTER_AUTH_URL: 'http://localhost:3000',
   });
-  const server = createServer(handler);
-  server.listen(0, '127.0.0.1');
-  await once(server, 'listening');
-  t.after(async () => {
-    await new Promise<void>((resolve, reject) => {
-      server.closeAllConnections();
-      server.close((error) => error ? reject(error) : resolve());
-    });
-    await close();
-  });
-  const address = server.address();
-  assert.ok(address && typeof address !== 'string');
-  const response = await fetch(`http://127.0.0.1:${address.port}/api/auth/sign-in/email`, {
+  const response = await fetch(`${base}/api/auth/sign-in/email`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', origin: 'http://localhost:3000' },
     body: JSON.stringify({}),

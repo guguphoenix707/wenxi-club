@@ -1,11 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createServer } from 'node:http';
-import { once } from 'node:events';
-import { createHandler } from '../app/api/handler.ts';
 import { hasWeChatAuth, readAuthConfig } from '../app/config.ts';
 import { allowSessionForStatus } from '../app/auth/session-policy.ts';
 import { mapWeChatProfileToUser } from '../app/auth/wechat-profile.ts';
+import { listen } from './http.ts';
 
 const coreAuthEnv = {
   DATABASE_URL: 'postgres://wenxi:wenxi@127.0.0.1:5432/wenxi',
@@ -77,47 +75,43 @@ test('disabled users cannot create a session', () => {
 });
 
 test('login methods hide WeChat when credentials are absent', async (t) => {
-  const { handler, close } = createHandler(coreAuthEnv);
-  const server = createServer(handler);
-  server.listen(0, '127.0.0.1');
-  await once(server, 'listening');
-  t.after(async () => {
-    await new Promise<void>((resolve, reject) => {
-      server.closeAllConnections();
-      server.close((error) => error ? reject(error) : resolve());
-    });
-    await close();
+  const base = await listen(t, coreAuthEnv);
+  const response = await fetch(`${base}/api/auth/login-methods`, {
+    headers: { origin: 'https://evil.example' },
   });
-  const address = server.address();
-  assert.ok(address && typeof address !== 'string');
-  const response = await fetch(`http://127.0.0.1:${address.port}/api/auth/login-methods`);
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
     code: 0,
     data: { emailPassword: true, wechat: false },
     err: { msg: '' },
   });
+  const post = await fetch(`${base}/api/auth/login-methods`, { method: 'POST' });
+  assert.equal(post.status, 405);
+  assert.equal(post.headers.get('allow'), 'GET, HEAD');
+  assert.deepEqual(await post.json(), { code: 40000, data: null, err: { msg: '请求方法不支持' } });
+});
+
+test('mutating requests reject a foreign origin before the handler', async (t) => {
+  const base = await listen(t, coreAuthEnv);
+  const response = await fetch(`${base}/api/auth/sign-in/email`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', origin: 'https://evil.example' },
+    body: '{}',
+  });
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), { code: 40000, data: null, err: { msg: '请求来源不正确' } });
 });
 
 test('auth routes return AUTH_NOT_CONFIGURED when env is missing', async (t) => {
-  const { handler, close } = createHandler({});
-  const server = createServer(handler);
-  server.listen(0, '127.0.0.1');
-  await once(server, 'listening');
-  t.after(async () => {
-    await new Promise<void>((resolve, reject) => {
-      server.closeAllConnections();
-      server.close((error) => error ? reject(error) : resolve());
-    });
-    await close();
-  });
-  const address = server.address();
-  assert.ok(address && typeof address !== 'string');
-  const response = await fetch(`http://127.0.0.1:${address.port}/api/auth/get-session`);
+  const base = await listen(t, {});
+  const response = await fetch(`${base}/api/auth/get-session`);
   assert.equal(response.status, 503);
   const body = await response.json();
   assert.deepEqual(body, { code: 40100, data: null, err: { msg: '登录服务未配置' } });
   assert.ok(response.headers.get('x-request-id'));
-  const health = await fetch(`http://127.0.0.1:${address.port}/api/health`);
+  const loginMethods = await fetch(`${base}/api/auth/login-methods`, { method: 'POST' });
+  assert.equal(loginMethods.status, 503);
+  assert.deepEqual(await loginMethods.json(), { code: 40100, data: null, err: { msg: '登录服务未配置' } });
+  const health = await fetch(`${base}/api/health`);
   assert.equal(health.status, 200);
 });

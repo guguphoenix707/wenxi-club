@@ -37,8 +37,8 @@ npm run preview
 
 ## 当前范围
 
-已实现五个业务页面入口、独立 `/login`（邮箱密码登录与验证码注册，微信可选）、响应式导航、错误/加载/404 边界、API 健康检查、Better Auth 会话、鉴权四表迁移、配置校验、进程退出处理、类型检查和基础服务测试。题库、温习、导入、统计页面明确标识为待接入；未复制原型模拟记录。现有业务页不加登录拦截，也没有登出按钮。
+已实现五个业务页面入口、独立 `/login`（邮箱密码登录与验证码注册，微信可选）、单题添加、响应式导航、错误/加载/404 边界、API 健康检查、Better Auth 会话、鉴权四表和卡片表迁移、配置校验、进程退出处理、类型检查和基础服务测试。温习、导入、统计页面仍待接入；未复制原型模拟记录。现有业务页不加登录拦截，也没有登出按钮。
 
-尚未实现业务数据持久化、温习算法、业务 API、AI 调用、支付和上线配置。验证码在配齐腾讯云 SES 后发送，本地未配置时写日志。微信开放平台通常不接受 `localhost` 回调域，没有已登记域名时不能完成真实扫码。本工程是生产开发起点，不代表已经可上线运营。
+单题添加会写入当前用户的 `cards` 与 `card_review_states`。温习算法、题目的查询修改删除、导入、统计、AI、支付和上线配置尚未实现。验证码在配齐腾讯云 SES 后发送，本地未配置时写日志。微信开放平台通常不接受 `localhost` 回调域，没有已登记域名时不能完成真实扫码。本工程是生产开发起点，不代表已经可上线运营。
 
-结构见 [docs/project-structure.md](docs/project-structure.md)，接口见 [docs/contracts.md](docs/contracts.md)，协作约定见 [AGENTS.md](AGENTS.md)。
+结构见 [docs/project-structure.md](docs/project-structure.md)，长期约定见 [docs/contracts.md](docs/contracts.md)，协作约定见 [AGENTS.md](AGENTS.md)。

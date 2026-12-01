@@ -23,8 +23,6 @@ export function readSesMailConfig(env: Record<string, string | undefined>): SesM
   const filled = [secretId, secretKey, region, templateRaw, from].filter((item) => item.length > 0);
   if (filled.length === 0) return null;
   if (filled.length !== SES_ENV_NAMES.length) throw new Error('SES config is incomplete');
-  //TODO 这个掉接口就知道
-  if (!/^[1-9]\d*$/.test(templateRaw)) throw new Error('SES template id is invalid');
   return {
     secretId,
     secretKey,

@@ -8,8 +8,11 @@
 - frontend/src/styles：全局设计变量与基础样式。
 - frontend/src/features：业务模块，按实际功能逐步实现。
 - frontend/src/lib/api：前端 HTTP 边界。
-- backend/app/api：HTTP 路由与响应。
-- backend/app/auth：Better Auth 配置、邮箱验证码注册、微信资料映射与会话策略。
+- backend/app/http：Nest 应用启动、依赖标记和统一错误响应。
+- backend/app/common：健康检查。
+- backend/app/cards：卡片 HTTP 入口。
+- backend/app/api：响应信封和第三方错误改写，不承载路由。
+- backend/app/auth：Better Auth 配置、Fastify 上的 `/api/auth`、会话守卫、邮箱验证码注册、微信资料映射与会话策略。
 - backend/app/mail：事务邮件。五项腾讯云 SES 配置齐全时发信，否则本地写日志。
 - backend/app/service：业务编排。
 - backend/app/repository：数据库访问。

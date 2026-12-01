@@ -12,7 +12,6 @@ export class CardsController {
   @Post()
   @HttpCode(200)
   async create(@CurrentUser() user: AuthenticatedUser, @Body() body: unknown) {
-    const card = await this.cards.create(user.id, parseCreateCard(body));
-    return successEnvelope(card);
+    return successEnvelope(await this.cards.create(user.id, parseCreateCard(body)));
   }
 }
