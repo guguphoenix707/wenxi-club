@@ -75,7 +75,7 @@ function equal(left: string, right: string) {
   return timingSafeEqual(a, b);
 }
 
-export async function verifyAndConsumeOtp(
+export async function verifyOtp(
   store: VerificationStore,
   email: string,
   otp: string,
@@ -99,6 +99,5 @@ export async function verifyAndConsumeOtp(
     });
     return 'invalid';
   }
-  await store.deleteVerificationByIdentifier(identifier);
   return 'ok';
 }

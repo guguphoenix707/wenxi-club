@@ -1,3 +1,4 @@
+import type { RouteMethods } from './route-methods.ts';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { API_CODE, errorEnvelope } from '../api/error-messages.ts';
 import type { AuthConfig } from '../config.ts';
@@ -8,11 +9,11 @@ export function enforceRequestGate(
   request: FastifyRequest,
   reply: FastifyReply,
   authConfig: AuthConfig | null,
-  routes: ReadonlyMap<string, ReadonlySet<string>>,
+  routes: RouteMethods,
 ) {
   const path = request.url.split('?')[0] ?? '';
   if (path === '/api/health') return;
-  const known = path === '/api/auth' || path.startsWith('/api/auth/') || routes.has(path);
+  const known = path === '/api/auth' || path.startsWith('/api/auth/') || Boolean(routes(path));
   if (!known) return;
   if (!authConfig) {
     return reply.code(503).send(errorEnvelope(API_CODE.NOT_OPEN, '登录服务未配置'));

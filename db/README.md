@@ -18,7 +18,7 @@ npm run db:migrate
 
 ## Prisma 数据访问
 
-`backend/prisma/schema.prisma` 映射已有表与字段，不改变表名或数据。Prisma Client 只负责业务数据访问，Better Auth 保持现有适配方式。
+`backend/prisma/schema.prisma` 映射已有表与字段，不改变表名或数据。Prisma Client 只负责业务数据访问，Better Auth 保持现有适配方式；连接池统一由 DatabaseModule 管理。
 
 **唯一结构迁移入口仍是 `npm run db:migrate`。** 不运行 `prisma migrate`、`db push` 或重置数据库。已有 `schema_migrations` 就是迁移基线，无需建立第二套迁移历史。SQL 中的检查约束和函数继续保留，Prisma 模型不能完整替代这些约束。
 

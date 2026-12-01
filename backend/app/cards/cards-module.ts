@@ -1,27 +1,25 @@
+import { DATABASE, type DatabaseRuntime } from '../database/runtime.ts';
 import { Module, type DynamicModule } from '@nestjs/common';
-import { AUTH_RUNTIME, CARD_REPOSITORY, CARD_SERVICE, type AuthRuntime, type InjectedCardRepository } from '../http/tokens.ts';
-import { createCardRepository, type CardRepository } from '../repository/cards.ts';
-import { createCardService } from '../service/cards.ts';
+import { CARD_REPOSITORY } from './tokens.ts';
+import { createCardRepository, type CardRepository } from './cards-repository.ts';
+import { CardService } from './cards-service.ts';
 import { CardsController } from './cards-controller.ts';
 
 @Module({})
 export class CardsModule {
-  static register(authModule: DynamicModule, repository?: CardRepository): DynamicModule {
+  static register(databaseModule: DynamicModule, repository?: CardRepository): DynamicModule {
     return {
       module: CardsModule,
-      imports: [authModule],
+      imports: [databaseModule],
       controllers: [CardsController],
       providers: [
         {
           provide: CARD_REPOSITORY,
-          useFactory: (runtime: AuthRuntime | null) => repository ?? (runtime ? createCardRepository(runtime.prisma) : null),
-          inject: [AUTH_RUNTIME],
+          useFactory: (runtime: DatabaseRuntime | null) =>
+            repository ?? (runtime ? createCardRepository(runtime.prisma) : null),
+          inject: [DATABASE],
         },
-        {
-          provide: CARD_SERVICE,
-          useFactory: (cards: InjectedCardRepository) => cards ? createCardService(cards) : null,
-          inject: [CARD_REPOSITORY],
-        },
+        CardService,
       ],
     };
   }

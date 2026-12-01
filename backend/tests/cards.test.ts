@@ -1,16 +1,35 @@
+import { BadRequestException, ValidationPipe } from '@nestjs/common';
+import { Prisma } from '../app/generated/prisma/client.ts';
+import { isTitleConflict } from '../app/cards/cards-repository.ts';
+import { ListCardsDto } from '../app/cards/contracts/card-dtos.ts';
+import { RequestValidationPipe } from '../app/http/validation.ts';
 import { createPrismaClient } from '../app/database/prisma.ts';
-import { parseListCards } from '../app/contracts/list-cards.ts';
+import { normalizeListCards } from '../app/cards/contracts/list-cards.ts';
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 import { Pool } from 'pg';
 import { API_CODE } from '../app/api/error-messages.ts';
-import type { CardRepository, NewCard } from '../app/repository/cards.ts';
-import { createCardRepository } from '../app/repository/cards.ts';
-import { parseCreateCard } from '../app/contracts/create-card.ts';
-import { createCardService } from '../app/service/cards.ts';
-import { normalizeWhitespace, titleHash } from '../app/service/card-text.ts';
+import type { CardRepository, NewCard } from '../app/cards/cards-repository.ts';
+import { createCardRepository } from '../app/cards/cards-repository.ts';
+import { plainToInstance } from 'class-transformer';
+import { validateSync } from 'class-validator';
+import { CreateCardDto } from '../app/cards/contracts/card-dtos.ts';
+import { validationOptions } from '../app/http/validation.ts';
+import { CardService } from '../app/cards/cards-service.ts';
+import { normalizeWhitespace, titleHash } from '../app/cards/card-text.ts';
 import { listen } from './http.ts';
+
+function parseCreateCard(input: Partial<CreateCardDto>): CreateCardDto {
+  const dto = plainToInstance(CreateCardDto, input);
+  const errors = validateSync(dto);
+  if (errors.length) throw new ValidationPipe(validationOptions).createExceptionFactory()(errors);
+  return dto;
+}
+
+function parseListCards(input: Partial<ListCardsDto>) {
+  return normalizeListCards(Object.assign(new ListCardsDto(), input));
+}
 
 const databaseUrl = 'postgres://wenxi:wenxi@127.0.0.1:5432/wenxi';
 
@@ -59,7 +78,7 @@ function post(url: string, body: string, headers: Record<string, string> = {}) {
 test('card text keeps case and newlines', () => {
   assert.equal(normalizeWhitespace('第一行\\n第二行\r\n', { literalNewlines: true }), '第一行\n第二行');
   assert.equal(titleHash('温习'), createHash('sha256').update('温习').digest('hex'));
-  const service = createCardService(memoryCards().repository);
+  const service = new CardService(memoryCards().repository);
   return service.create('user-1', parseCreateCard({
     title: '  事件循环  ',
     referenceAnswer: 'a\\nb',
@@ -74,7 +93,7 @@ test('card text keeps case and newlines', () => {
 });
 
 test('a title longer than 200 characters is rejected', async () => {
-  const service = createCardService(memoryCards().repository);
+  const service = new CardService(memoryCards().repository);
   const title = '题'.repeat(200);
   const saved = await service.create('user-1', {
     title,
@@ -84,8 +103,9 @@ test('a title longer than 200 characters is rejected', async () => {
   });
   assert.equal(saved.title, title);
   await assert.rejects(
-    () => service.create('user-1', { title: `${title}题`, referenceAnswer: '', category: '', tags: [] }),
-    { message: '标题不能超过 200 字' },
+    async () => parseCreateCard({ title: `${title}题`, referenceAnswer: '', category: '', tags: [] }),
+    (error: unknown) => error instanceof BadRequestException &&
+      JSON.stringify(error.getResponse()).includes('标题不能超过 200 字'),
   );
 });
 
@@ -136,12 +156,21 @@ test('invalid card requests stay client errors', async (t) => {
     cards: memoryCards().repository,
   });
   const blank = await post(url, JSON.stringify({ title: '  \n  ' }));
-  assert.equal(blank.status, 422);
-  assert.deepEqual(await blank.json(), { code: API_CODE.BUSINESS_RULE, data: null, err: { message: '请填写题目' } });
+  assert.equal(blank.status, 400);
+  assert.deepEqual(await blank.json(), { code: API_CODE.BAD_REQUEST, data: null, err: { message: '请填写题目' } });
+
+  const longTitle = await post(url, JSON.stringify({ title: '题'.repeat(201) }));
+  assert.equal(longTitle.status, 400);
+  assert.deepEqual(await longTitle.json(), {
+    code: API_CODE.BAD_REQUEST, data: null, err: { message: '标题不能超过 200 字' },
+  });
 
   const malformed = await post(url, '{');
   assert.equal(malformed.status, 400);
-  assert.deepEqual(await malformed.json(), { code: API_CODE.BAD_REQUEST, data: null, err: { message: '请求参数不正确' } });
+  assert.deepEqual(await malformed.json(), {
+    code: API_CODE.BAD_REQUEST, data: null,
+    err: { message: "Body is not valid JSON but content-type is set to 'application/json'" },
+  });
 
   const wrongType = await post(url, JSON.stringify({ tags: '高频' }));
   assert.equal(wrongType.status, 400);
@@ -203,7 +232,7 @@ test('cards are unavailable until login is configured', async (t) => {
 test('creating a card stores the card and its review state together', async () => {
   const pool = new Pool({ connectionString: databaseUrl, max: 2, connectionTimeoutMillis: 2000 });
   const prisma = createPrismaClient(pool);
-  const service = createCardService(createCardRepository(prisma));
+  const service = new CardService(createCardRepository(prisma));
   const userIds: string[] = [];
   const insertUser = async (status: string) => {
     const email = `card-${randomUUID()}@example.com`;
@@ -342,12 +371,15 @@ test('creating a card stores the card and its review state together', async () =
 });
 
 
-test('list validates pagination and filter types', () => {
+test('list validates pagination and filter types', async () => {
   assert.deepEqual(parseListCards({}), { page: 1, pageSize: 20, keyword: '', category: '' });
   for (const value of [null, [], { page: 0 }, { page: 1.5 }, { page: '1' },
     { pageSize: 101 }, { pageSize: 0 }, { keyword: [] }, { category: 1 },
     { page: Number.MAX_SAFE_INTEGER, pageSize: 100 }]) {
-    assert.throws(() => parseListCards(value), { message: '请求参数不正确' });
+    await assert.rejects(async () => {
+      const validated = await new RequestValidationPipe().transform(value, { type: 'custom', data: ListCardsDto as unknown as string });
+      normalizeListCards(validated);
+    }, { status: 400 });
   }
 });
 
@@ -385,4 +417,26 @@ test('unexpected list failures use the common error response', async (t) => {
   assert.deepEqual(await response.json(), {
     code: API_CODE.SERVER, data: null, err: { message: '服务暂时不可用，请稍后重试' },
   });
+});
+
+
+test('only the active title constraint is reported as a duplicate question', () => {
+  const error = (code: string, meta: Record<string, unknown>) => new Prisma.PrismaClientKnownRequestError('constraint failure', {
+    code, meta, clientVersion: 'test',
+  });
+  assert.equal(isTitleConflict(error('P2002', { target: ['user_id', 'title_hash'] })), true);
+  assert.equal(isTitleConflict(error('P2002', { target: 'cards_active_title_uk' })), true);
+  assert.equal(isTitleConflict(error('P2002', { target: ['id'] })), false);
+  assert.equal(isTitleConflict(error('P2003', { target: 'cards_user_id_fkey' })), false);
+});
+
+
+test('a request passes through DTO validation once', async (t) => {
+  const validate = t.mock.method(ValidationPipe.prototype, 'transform');
+  const url = await listen(t, coreAuthEnv, { readUserId: async () => 'user-1', cards: memoryCards().repository });
+  const response = await fetch(`${url}/api/cards/list`, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}',
+  });
+  assert.equal(response.status, 200);
+  assert.equal(validate.mock.callCount(), 1);
 });

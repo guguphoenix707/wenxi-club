@@ -1,7 +1,7 @@
 import { Controller, Get, Inject } from '@nestjs/common';
 import { successEnvelope } from '../api/error-messages.ts';
 import { hasWeChatAuth, type AuthConfig } from '../config.ts';
-import { AUTH_CONFIG } from '../http/tokens.ts';
+import { AUTH_CONFIG } from './tokens.ts';
 import { Public } from './is-public.ts';
 
 @Controller('auth')

@@ -1,11 +1,11 @@
 # 后端编码约定
 
-- 根模块只组合业务模块；认证模块管理认证依赖与生命周期，业务模块注册自己的控制器和 providers，不把根模块设为全局依赖容器。
+- 根模块只组合业务模块；数据库模块管理连接与生命周期，认证模块管理认证依赖，业务模块注册自己的控制器和 providers，不把根模块设为全局依赖容器。
 - API 层验证输入、鉴权并转换响应；业务规则进入 service，数据访问进入 repository，模型调用进入 ai。
 - 权限校验在服务端执行，访问记录必须校验归属；不得信任客户端传入的用户标识或模型声称的权限。
 - 业务数据通过 Prisma 在 repository 中访问，复杂查询可使用参数化原生 SQL；事务覆盖需要原子完成的写操作。数据库变更交由 db/ 管理。
 - 外部请求设定超时；重试有次数上限，仅重试安全或幂等操作。日志包含关联标识，避免密钥和完整敏感内容。
 - 请求与响应契约保持明确。应用 JSON 成功时 `code` 为 0，`data` 为业务数据，不返回 `err`。失败时 `code` 非 0，`data` 为 null，`err.message` 为展示文案，不暴露内部堆栈。`code` 在抛出或返回错误时就选定，按类别收敛：40000 是请求不成立，40200 是业务规则校验，40009 是请求过于频繁，40100 是暂未开通或暂无权限，50000 起是服务端错误。同一类不再另开号码。不要把 code 到文案的对照表留给客户端。第三方库的响应在离开本服务前改成这套 JSON。
 - 配置从服务端环境读取；配置缺失明确报错，不虚构成功或偷偷使用生产凭证。
-- 使用 Node.js 24 + TypeScript ESM，HTTP 使用 NestJS 12 和 Fastify。业务路由用控制器，Better Auth 挂在 `/api/auth`。使用 Prisma + pg 适配器并与 Better Auth 共用连接池，不引入 CASL 或 Swagger。dev 用 tsx，生产构建用 tsc。运行 npm run check 验证。
+- 使用 Node.js 24 + TypeScript ESM，HTTP 使用 NestJS 12 和 Fastify。业务路由用控制器，Better Auth 挂在 `/api/auth`。使用 Prisma + pg 适配器并与 Better Auth 共用连接池，使用 DTO、ValidationPipe 和 Swagger；CASL 按实际权限复杂度决定。dev 用 tsx，生产构建用 tsc。运行 npm run check 验证。
 - 业务测试覆盖权限、输入边界、主要失败路径和事务行为；外部模型的单元测试使用可控替身，真实调用归 eval。

@@ -1,6 +1,7 @@
-import { createPrismaClient } from '../database/prisma.ts';
+import { createUserRepository } from '../repository/users.ts';
+import { getCurrentDBAdapterAsyncLocalStorage } from '@better-auth/core/context';
+import { type DatabaseRuntime } from '../database/runtime.ts';
 import { betterAuth } from 'better-auth';
-import { Pool } from 'pg';
 import type { AuthConfig } from '../config.ts';
 import { hasWeChatAuth } from '../config.ts';
 import { createMailer, type Mailer } from '../mail/index.ts';
@@ -9,9 +10,10 @@ import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from './email.ts';
 import { allowSessionForStatus } from './session-policy.ts';
 import { mapWeChatProfileToUser } from './wechat-profile.ts';
 
-export function createAuthRuntime(config: AuthConfig, dependencies: { mailer?: Mailer } = {}) {
-  const pool = new Pool({ connectionString: config.databaseUrl, max: 10 });
-  const prisma = createPrismaClient(pool);
+export function createAuthRuntime(config: AuthConfig, dependencies: { mailer?: Mailer; database: DatabaseRuntime }) {
+  const database = dependencies.database;
+  const { pool, locks } = database;
+  const users = createUserRepository(database.prisma);
   const mailer = dependencies.mailer ?? createMailer();
   const wechatEnabled = hasWeChatAuth(config);
   const auth = betterAuth({
@@ -66,6 +68,7 @@ export function createAuthRuntime(config: AuthConfig, dependencies: { mailer?: M
       },
     },
     session: {
+      cookieCache: { enabled: false },
       modelName: 'auth_sessions',
       fields: {
         userId: 'user_id',
@@ -138,23 +141,21 @@ export function createAuthRuntime(config: AuthConfig, dependencies: { mailer?: M
       '/reset-password',
       '/forget-password',
     ],
-    plugins: [createEmailAuthPlugin({ mailer })],
+    plugins: [createEmailAuthPlugin({ mailer, locks })],
     databaseHooks: {
       session: {
         create: {
           before: async (session) => {
-            const result = await pool.query<{ status: string }>(
-              'SELECT status FROM users WHERE id = $1',
-              [session.userId],
-            );
-            if (!allowSessionForStatus(result.rows[0]?.status)) return false;
+            const current = (await getCurrentDBAdapterAsyncLocalStorage()).getStore();
+            if (current) {
+              const owner = await current.adapter.findOne<{ status: string }>({ model: 'user', where: [{ field: 'id', value: session.userId }] });
+              return allowSessionForStatus(owner?.status) ? { data: session } : false;
+            }
+            if (!allowSessionForStatus((await users.getStatus(session.userId)) ?? undefined)) return false;
             return { data: session };
           },
           after: async (session) => {
-            await pool.query(
-              'UPDATE users SET last_login_at = now(), updated_at = now() WHERE id = $1',
-              [session.userId],
-            );
+            await users.markLogin(session.userId);
           },
         },
       },
@@ -162,14 +163,5 @@ export function createAuthRuntime(config: AuthConfig, dependencies: { mailer?: M
   });
   return {
     auth,
-    pool,
-    prisma,
-    close: async () => {
-      try {
-        await prisma.$disconnect();
-      } finally {
-        await pool.end();
-      }
-    },
   };
 }

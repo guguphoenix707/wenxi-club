@@ -15,3 +15,5 @@ Node.js 24 + TypeScript ESM，HTTP 使用 NestJS 12 和 Fastify。dev 使用 tsx
 登录需要 PostgreSQL，以及 `BETTER_AUTH_URL` 指向浏览器源。微信凭据可选。缺核心配置时健康检查仍可用，`/api/auth/*` 和 `POST /api/cards` 返回 503，code 为 40100。进程启动不执行迁移。验证码邮件在腾讯云 SES 五项配置齐全时发送；本地未配置时写日志。生产环境未配齐则发信失败。
 
 业务 repository 使用 Prisma 7 + pg 适配器，与 Better Auth 共用连接池。模型映射在 `prisma/schema.prisma`，dev/build/typecheck/test 自动生成客户端。数据库结构只通过现有 SQL 迁移更新，详见 [数据库说明](../db/README.md)。
+
+接口调试文档：`/api/docs`，OpenAPI JSON：`/api/docs-json`。认证与题目模块共同依赖 DatabaseModule。请求 DTO 校验保持 JSON 原始类型，不隐式把字符串转数字。

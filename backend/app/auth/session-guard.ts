@@ -1,6 +1,6 @@
 import { CanActivate, ExecutionContext, Inject, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import type { FastifyRequest } from 'fastify';
+import type { FastifyReply, FastifyRequest } from 'fastify';
 import { IS_PUBLIC_KEY } from './is-public.ts';
 import { SessionService, loginRequired } from './session.ts';
 import type { AuthenticatedUser } from './current-user.ts';
@@ -24,8 +24,12 @@ export class SessionGuard implements CanActivate {
       context.getClass(),
     ]);
     const path = request.url?.split('?')[0] ?? '';
-    if (isPublic || path === '/api/health' || path === '/api/auth' || path.startsWith('/api/auth/')) return true;
-    const user = await this.sessions.getCurrentUser(request.headers);
+    if (isPublic || path === '/api/health' || path === '/api/auth' || path.startsWith('/api/auth/'))
+      return true;
+    const reply = context.switchToHttp().getResponse<FastifyReply>();
+    const user = await this.sessions.getCurrentUser(request.headers, (cookies) => {
+      reply.header('set-cookie', cookies);
+    });
     if (!user) loginRequired();
     request.user = user;
     return true;

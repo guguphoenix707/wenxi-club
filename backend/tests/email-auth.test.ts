@@ -8,7 +8,7 @@ import {
   nicknameFromEmail,
   otpIdentifier,
   shouldSkipSendingOtp,
-  verifyAndConsumeOtp,
+  verifyOtp,
   type VerificationRecord,
   type VerificationStore,
 } from '../app/auth/email.ts';
@@ -41,7 +41,7 @@ test('log mailer writes template and recipient', async () => {
   assert.match(lines[0] ?? '', /xin@example.com/);
 });
 
-test('hashed OTP is verified then consumed', async () => {
+test('OTP verification preserves successful codes for transactional consumption', async () => {
   const identifier = otpIdentifier('xin@example.com');
   const store = new Map<string, VerificationRecord>();
   const adapter: VerificationStore = {
@@ -60,7 +60,9 @@ test('hashed OTP is verified then consumed', async () => {
     value: `${await hashOtp('123456')}:0`,
     expiresAt: new Date(Date.now() + 60_000),
   });
-  assert.equal(await verifyAndConsumeOtp(adapter, 'xin@example.com', '000000'), 'invalid');
-  assert.equal(await verifyAndConsumeOtp(adapter, 'xin@example.com', '123456'), 'ok');
-  assert.equal(await verifyAndConsumeOtp(adapter, 'xin@example.com', '123456'), 'invalid');
+  assert.equal(await verifyOtp(adapter, 'xin@example.com', '000000'), 'invalid');
+  assert.equal(await verifyOtp(adapter, 'xin@example.com', '123456'), 'ok');
+  assert.equal(await verifyOtp(adapter, 'xin@example.com', '123456'), 'ok');
+  await adapter.deleteVerificationByIdentifier(identifier);
+  assert.equal(await verifyOtp(adapter, 'xin@example.com', '123456'), 'invalid');
 });
