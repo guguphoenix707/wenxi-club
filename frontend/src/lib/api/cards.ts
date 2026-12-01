@@ -3,7 +3,6 @@ import { requestJson } from './client';
 export type CreatedCard = {
   id: string;
   title: string;
-  body: string;
   referenceAnswer: string;
   category: string | null;
   tags: string[];
@@ -12,7 +11,6 @@ export type CreatedCard = {
 
 export type CreateCardRequest = {
   title: string;
-  body: string;
   referenceAnswer: string;
   category: string;
   tags: string[];

@@ -4,7 +4,6 @@ import { normalizeWhitespace, uniqueTrimmed } from '../service/card-text.ts';
 
 export type CreateCardInput = {
   title: string;
-  body: string;
   referenceAnswer: string;
   category: string;
   tags: string[];
@@ -22,9 +21,6 @@ export function parseCreateCard(value: unknown): CreateCardInput {
   if (!isRecord(value) || typeof value.title !== 'string') {
     throw new AppError(400, API_CODE.BAD_REQUEST, '请求参数不正确');
   }
-  if (value.body !== undefined && typeof value.body !== 'string') {
-    throw new AppError(400, API_CODE.BAD_REQUEST, '请求参数不正确');
-  }
   if (value.referenceAnswer !== undefined && typeof value.referenceAnswer !== 'string') {
     throw new AppError(400, API_CODE.BAD_REQUEST, '请求参数不正确');
   }
@@ -38,7 +34,6 @@ export function parseCreateCard(value: unknown): CreateCardInput {
   if (!title) throw new AppError(422, API_CODE.BUSINESS_RULE, '请填写题目');
   return {
     title,
-    body: normalizeWhitespace(typeof value.body === 'string' ? value.body : ''),
     referenceAnswer: normalizeWhitespace(
       typeof value.referenceAnswer === 'string' ? value.referenceAnswer : '',
       { literalNewlines: true },

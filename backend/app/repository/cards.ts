@@ -3,7 +3,6 @@ import { DatabaseError, type Pool, type PoolClient } from 'pg';
 export type NewCard = {
   userId: string;
   title: string;
-  body: string;
   referenceAnswer: string;
   category: string | null;
   tags: string[];
@@ -13,7 +12,6 @@ export type NewCard = {
 export type CardRecord = {
   id: string;
   title: string;
-  body: string;
   referenceAnswer: string;
   category: string | null;
   tags: string[];
@@ -29,7 +27,6 @@ export type CardRepository = {
 type CardRow = {
   id: string;
   title: string;
-  body: string;
   reference_answer: string;
   category: string | null;
   tags: string[] | null;
@@ -41,13 +38,13 @@ function isDatabaseError(error: unknown, code: string) {
 }
 
 function cardFromRow(row: CardRow): CardRecord {
-  const { id, title, body, reference_answer: referenceAnswer, category, tags, version: storedVersion } = row;
+  const { id, title, reference_answer: referenceAnswer, category, tags, version: storedVersion } = row;
   const version = Number(storedVersion);
   if (!Number.isSafeInteger(version) || version < 1) throw new Error('card version is invalid');
   if (!Array.isArray(tags) || tags.some((tag) => typeof tag !== 'string')) {
     throw new Error('card tags are invalid');
   }
-  return { id, title, body, referenceAnswer, category, tags, version };
+  return { id, title, referenceAnswer, category, tags, version };
 }
 
 async function transaction<T>(pool: Pool, run: (client: PoolClient) => Promise<T>) {
@@ -83,10 +80,10 @@ export function createCardRepository(pool: Pool): CardRepository {
           if (!status) return { ok: false as const, reason: 'missing' as const };
           if (status !== 'active') return { ok: false as const, reason: 'inactive' as const };
           const inserted = await client.query<CardRow>(
-            `INSERT INTO cards (user_id, category, tags, title, body, reference_answer, title_hash)
-             VALUES ($1, $2, $3::text[], $4, $5, $6, $7)
-             RETURNING id, title, body, reference_answer, category, tags, version`,
-            [card.userId, card.category, card.tags, card.title, card.body, card.referenceAnswer, card.titleHash],
+            `INSERT INTO cards (user_id, category, tags, title, reference_answer, title_hash)
+             VALUES ($1, $2, $3::text[], $4, $5, $6)
+             RETURNING id, title, reference_answer, category, tags, version`,
+            [card.userId, card.category, card.tags, card.title, card.referenceAnswer, card.titleHash],
           );
           const row = inserted.rows[0];
           if (!row) throw new Error('card insert returned no row');

@@ -1,7 +1,6 @@
 import { createHash } from 'node:crypto';
 
 export const TITLE_LIMIT = 200;
-export const BODY_LIMIT = 1000;
 
 export function normalizeWhitespace(value: string, options?: { literalNewlines?: boolean }) {
   const text = options?.literalNewlines ? value.replaceAll('\\n', '\n') : value;

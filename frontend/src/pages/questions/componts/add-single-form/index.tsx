@@ -44,7 +44,6 @@ const AddSingleForm = () => {
     setValue('tags', tags.join(', '));
     mutate({
       title: values.title,
-      body: '',
       referenceAnswer,
       category: values.category,
       tags,

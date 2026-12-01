@@ -32,7 +32,6 @@ function memoryCards() {
         card: {
           id: `card-${saved.length}`,
           title: card.title,
-          body: card.body,
           referenceAnswer: card.referenceAnswer,
           category: card.category,
           tags: card.tags,
@@ -58,39 +57,30 @@ test('card text keeps case and newlines', () => {
   const service = createCardService(memoryCards().repository);
   return service.create('user-1', parseCreateCard({
     title: '  事件循环  ',
-    body: '  React 事件循环  ',
     referenceAnswer: 'a\\nb',
     category: '  ',
     tags: [' 高频 ', '高频', '基础'],
   })).then((card) => {
     assert.equal(card.title, '事件循环');
-    assert.equal(card.body, 'React 事件循环');
     assert.equal(card.referenceAnswer, 'a\nb');
     assert.equal(card.category, null);
     assert.deepEqual(card.tags, ['高频', '基础']);
   });
 });
 
-test('title and body are limited separately', async () => {
+test('a title longer than 200 characters is rejected', async () => {
   const service = createCardService(memoryCards().repository);
   const title = '题'.repeat(200);
-  const body = '答'.repeat(1000);
   const saved = await service.create('user-1', {
     title,
-    body,
     referenceAnswer: '补'.repeat(1000),
     category: '',
     tags: [],
   });
   assert.equal(saved.title, title);
-  assert.equal(saved.body, body);
   await assert.rejects(
-    () => service.create('user-1', { title: `${title}题`, body, referenceAnswer: '', category: '', tags: [] }),
+    () => service.create('user-1', { title: `${title}题`, referenceAnswer: '', category: '', tags: [] }),
     { message: '标题不能超过 200 字' },
-  );
-  await assert.rejects(
-    () => service.create('user-1', { title, body: `${body}答`, referenceAnswer: '', category: '', tags: [] }),
-    { message: '正文不能超过 1000 字' },
   );
 });
 
@@ -124,7 +114,6 @@ test('create card requires a session and stores only the session user', async (t
     data: {
       id: 'card-1',
       title: '闭包是什么',
-      body: '',
       referenceAnswer: '函数记住了定义时的变量',
       category: 'JavaScript',
       tags: ['高频'],
@@ -149,7 +138,7 @@ test('invalid card requests stay client errors', async (t) => {
   assert.equal(malformed.status, 400);
   assert.deepEqual(await malformed.json(), { code: API_CODE.BAD_REQUEST, data: null, err: { msg: '请求参数不正确' } });
 
-  const wrongType = await post(url, JSON.stringify({ body: '题', tags: '高频' }));
+  const wrongType = await post(url, JSON.stringify({ tags: '高频' }));
   assert.equal(wrongType.status, 400);
 
   const text = await fetch(`${url}/api/cards`, {
@@ -164,7 +153,7 @@ test('invalid card requests stay client errors', async (t) => {
   assert.equal(foreign.status, 400);
   assert.deepEqual(await foreign.json(), { code: API_CODE.BAD_REQUEST, data: null, err: { msg: '请求来源不正确' } });
 
-  const oversized = await post(url, JSON.stringify({ body: '题'.repeat(20_000) }));
+  const oversized = await post(url, JSON.stringify({ title: '题'.repeat(20_000) }));
   assert.equal(oversized.status, 413);
   assert.deepEqual(await oversized.json(), { code: API_CODE.BAD_REQUEST, data: null, err: { msg: '请求内容过大' } });
 
@@ -201,7 +190,7 @@ test('a repeated question is rejected and a disabled account cannot save', async
 
 test('cards are unavailable until login is configured', async (t) => {
   const url = await listen(t, {});
-  const response = await post(url, JSON.stringify({ body: '题' }));
+  const response = await post(url, JSON.stringify({ title: '题' }));
   assert.equal(response.status, 503);
   assert.deepEqual(await response.json(), { code: API_CODE.NOT_OPEN, data: null, err: { msg: '登录服务未配置' } });
 });
@@ -229,14 +218,12 @@ test('creating a card stores the card and its review state together', async () =
     const disabledId = await insertUser('disabled');
     const created = await service.create(userId, parseCreateCard({
       title: '  请解释事件循环  ',
-      body: '',
       referenceAnswer: '调用栈清空后\\n再处理任务队列',
       category: ' JavaScript ',
       tags: ['高频', ' 高频 ', '基础'],
     }));
     const stored = await pool.query<{
       title: string;
-      body: string;
       reference_answer: string;
       category: string | null;
       tags: string[];
@@ -245,7 +232,7 @@ test('creating a card stores the card and its review state together', async () =
       stage: string;
       state_version: string;
     }>(
-      `SELECT cards.title, cards.body, cards.reference_answer, cards.category, cards.tags,
+      `SELECT cards.title, cards.reference_answer, cards.category, cards.tags,
               cards.title_hash, cards.version, card_review_states.stage,
               card_review_states.version AS state_version
        FROM cards
@@ -257,7 +244,6 @@ test('creating a card stores the card and its review state together', async () =
     assert.equal(stored.rowCount, 1);
     assert.deepEqual(stored.rows[0], {
       title: '请解释事件循环',
-      body: '',
       reference_answer: '调用栈清空后\n再处理任务队列',
       category: 'JavaScript',
       tags: ['高频', '基础'],
@@ -270,7 +256,6 @@ test('creating a card stores the card and its review state together', async () =
     await assert.rejects(
       () => service.create(userId, {
         title: '请解释事件循环',
-        body: '',
         referenceAnswer: '另一份答案',
         category: '',
         tags: [],
@@ -284,7 +269,6 @@ test('creating a card stores the card and its review state together', async () =
 
     const other = await service.create(otherId, {
       title: '另一道题',
-      body: '',
       referenceAnswer: '',
       category: '',
       tags: [],
@@ -292,14 +276,14 @@ test('creating a card stores the card and its review state together', async () =
     assert.notEqual(other.id, created.id);
 
     await assert.rejects(
-      () => service.create(disabledId, { title: '不能保存', body: '', referenceAnswer: '', category: '', tags: [] }),
+      () => service.create(disabledId, { title: '不能保存', referenceAnswer: '', category: '', tags: [] }),
       { message: '账号已停用' },
     );
     await assert.rejects(
-      () => service.create(randomUUID(), { title: '不存在的用户', body: '', referenceAnswer: '', category: '', tags: [] }),
+      () => service.create(randomUUID(), { title: '不存在的用户', referenceAnswer: '', category: '', tags: [] }),
       { message: 'card user is missing' },
     );
-    const absent = await pool.query("SELECT id FROM cards WHERE body = '不存在的用户'");
+    const absent = await pool.query("SELECT id FROM cards WHERE title = '不存在的用户'");
     assert.equal(absent.rowCount, 0);
     const disabledCards = await pool.query('SELECT id FROM cards WHERE user_id = $1', [disabledId]);
     assert.equal(disabledCards.rowCount, 0);

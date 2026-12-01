@@ -2,7 +2,7 @@ import { API_CODE } from '../api/error-messages.ts';
 import { AppError } from '../app-error.ts';
 import type { CreateCardInput } from '../contracts/create-card.ts';
 import type { CardRecord, CardRepository } from '../repository/cards.ts';
-import { BODY_LIMIT, TITLE_LIMIT, titleHash } from './card-text.ts';
+import { TITLE_LIMIT, titleHash } from './card-text.ts';
 
 export function createCardService(repository: CardRepository) {
   return {
@@ -10,13 +10,9 @@ export function createCardService(repository: CardRepository) {
       if (input.title.length > TITLE_LIMIT) {
         throw new AppError(422, API_CODE.BUSINESS_RULE, `标题不能超过 ${TITLE_LIMIT} 字`);
       }
-      if (input.body.length > BODY_LIMIT) {
-        throw new AppError(422, API_CODE.BUSINESS_RULE, `正文不能超过 ${BODY_LIMIT} 字`);
-      }
       const result = await repository.create({
         userId,
         title: input.title,
-        body: input.body,
         referenceAnswer: input.referenceAnswer,
         category: input.category || null,
         tags: input.tags,
