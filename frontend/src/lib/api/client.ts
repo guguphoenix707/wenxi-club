@@ -39,10 +39,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function readMessage(value: unknown) {
-  if (!isRecord(value) || !isRecord(value.err) || typeof value.err.msg !== 'string') {
+  if (!isRecord(value) || !isRecord(value.err) || typeof value.err.message !== 'string') {
     return FALLBACK_MESSAGE;
   }
-  const message = value.err.msg.trim();
+  const message = value.err.message.trim();
   return message || FALLBACK_MESSAGE;
 }
 

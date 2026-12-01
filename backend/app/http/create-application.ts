@@ -1,16 +1,15 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
-import type { FastifyReply, FastifyRequest, HookHandlerDoneFunction } from 'fastify';
+import type { FastifyReply, FastifyRequest } from 'fastify';
 import { randomUUID } from 'node:crypto';
-import { API_CODE, errorEnvelope } from '../api/error-messages.ts';
+import { ApiExceptionFilter } from './api-exception-filter.ts';
 import { AppModule } from '../app-module.ts';
 import type { AuthConfig } from '../config.ts';
 import { enforceRequestGate } from './request-gate.ts';
 import { AUTH_CONFIG, type ApplicationDependencies } from './tokens.ts';
 
 const JSON_BODY_LIMIT = 32 * 1024;
-const METHOD_ORDER = ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'];
 
 export async function createApplication(
   env: NodeJS.ProcessEnv = process.env,
@@ -30,9 +29,8 @@ export async function createApplication(
     reply.header('Cache-Control', 'no-store');
     reply.header('X-Content-Type-Options', 'nosniff');
   });
-  fastify.addHook('onRequest', (request: FastifyRequest, reply: FastifyReply, done: HookHandlerDoneFunction) => {
-    enforceRequestGate(request, reply, authConfig, allowed);
-    done();
+  fastify.addHook('onRequest', async (request: FastifyRequest, reply: FastifyReply) => {
+    return enforceRequestGate(request, reply, authConfig, allowed);
   });
   fastify.addHook('onRoute', (route: { url: string | string[]; method: string | string[] }) => {
     const urls = Array.isArray(route.url) ? route.url : [route.url];
@@ -43,26 +41,7 @@ export async function createApplication(
       allowed.set(url, current);
     }
   });
-  const httpAdapter = app.getHttpAdapter();
-  if (!httpAdapter.setNotFoundHandler) throw new Error('HTTP adapter has no not-found handler');
-  // Fastify accepts one not-found handler. Nest installs its own during init, so replace that call.
-  const installNotFound = httpAdapter.setNotFoundHandler.bind(httpAdapter);
-  httpAdapter.setNotFoundHandler = () => {
-    installNotFound((request: FastifyRequest, reply: FastifyReply) => {
-      const path = request.url.split('?')[0] ?? '';
-      const methods = allowed.get(path);
-      if (methods && !methods.has(request.method)) {
-        reply.header('Allow', allowHeader(methods));
-        reply.code(405).send(errorEnvelope(API_CODE.BAD_REQUEST, '请求方法不支持'));
-        return;
-      }
-      reply.code(404).send(errorEnvelope(API_CODE.SERVER, '接口不存在'));
-    });
-  };
+  app.useGlobalFilters(new ApiExceptionFilter(allowed));
   await app.init();
   return app;
-}
-
-function allowHeader(methods: Set<string>) {
-  return METHOD_ORDER.filter((method) => methods.has(method)).join(', ');
 }

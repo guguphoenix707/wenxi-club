@@ -85,12 +85,12 @@ test('login methods hide WeChat when credentials are absent', async (t) => {
   assert.deepEqual(await response.json(), {
     code: 0,
     data: { emailPassword: true, wechat: false },
-    err: { msg: '' },
+
   });
   const post = await fetch(`${base}/api/auth/login-methods`, { method: 'POST' });
   assert.equal(post.status, 405);
   assert.equal(post.headers.get('allow'), 'GET, HEAD');
-  assert.deepEqual(await post.json(), { code: 40000, data: null, err: { msg: '请求方法不支持' } });
+  assert.deepEqual(await post.json(), { code: 40000, data: null, err: { message: '请求方法不支持' } });
 });
 
 test('mutating requests reject a foreign origin before the handler', async (t) => {
@@ -104,7 +104,7 @@ test('mutating requests reject a foreign origin before the handler', async (t) =
   assert.equal(response.status, 400);
   assert.equal(response.headers.get('cache-control'), 'no-store');
   assert.ok(response.headers.get('x-request-id'));
-  assert.deepEqual(await response.json(), { code: 40000, data: null, err: { msg: '请求来源不正确' } });
+  assert.deepEqual(await response.json(), { code: 40000, data: null, err: { message: '请求来源不正确' } });
 });
 
 test('auth routes return AUTH_NOT_CONFIGURED when env is missing', async (t) => {
@@ -112,11 +112,11 @@ test('auth routes return AUTH_NOT_CONFIGURED when env is missing', async (t) => 
   const response = await fetch(`${base}/api/auth/get-session`);
   assert.equal(response.status, 503);
   const body = await response.json();
-  assert.deepEqual(body, { code: 40100, data: null, err: { msg: '登录服务未配置' } });
+  assert.deepEqual(body, { code: 40100, data: null, err: { message: '登录服务未配置' } });
   assert.ok(response.headers.get('x-request-id'));
   const loginMethods = await fetch(`${base}/api/auth/login-methods`, { method: 'POST' });
   assert.equal(loginMethods.status, 503);
-  assert.deepEqual(await loginMethods.json(), { code: 40100, data: null, err: { msg: '登录服务未配置' } });
+  assert.deepEqual(await loginMethods.json(), { code: 40100, data: null, err: { message: '登录服务未配置' } });
   const health = await fetch(`${base}/api/health`);
   assert.equal(health.status, 200);
 });

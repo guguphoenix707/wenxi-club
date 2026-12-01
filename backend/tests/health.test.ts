@@ -17,7 +17,7 @@ test('HTTP health, HEAD, unsupported methods and missing routes', async (t) => {
   assert.equal(post.headers.get('allow'), 'GET, HEAD');
   const missing = await fetch(`${base}/api/missing`);
   assert.equal(missing.status, 404);
-  assert.deepEqual(await missing.json(), { code: 50000, data: null, err: { msg: '接口不存在' } });
+  assert.deepEqual(await missing.json(), { code: 50000, data: null, err: { message: '接口不存在' } });
   assert.ok(missing.headers.get('x-request-id'));
 });
 test('invalid ports fail at startup', () => {

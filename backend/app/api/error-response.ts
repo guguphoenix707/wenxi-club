@@ -9,7 +9,8 @@ function isBusinessEnvelope(value: unknown) {
   const record = asRecord(value);
   if (!record || typeof record.code !== 'number' || !('data' in record)) return false;
   const err = asRecord(record.err);
-  return Boolean(err && typeof err.msg === 'string');
+  return record.code === API_CODE.OK && record.err === undefined
+    || Boolean(err && typeof err.message === 'string');
 }
 
 function asApiData(value: unknown): ApiData {
@@ -26,10 +27,10 @@ function failureBody(value: unknown, status: number): ApiEnvelope | null {
   const source = nested ?? record;
   const message = source && typeof source.message === 'string' ? source.message.trim() : '';
   const code = Number(source?.code);
-  if (typeof code === 'number' && !Number.isNaN(code) && message) return { code, data: null, err: { msg: message } };
-  if (status === 429) return { code: API_CODE.RATE_LIMIT, data: null, err: { msg: RATE_LIMIT_MESSAGE } };
+  if (typeof code === 'number' && !Number.isNaN(code) && message) return { code, data: null, err: { message } };
+  if (status === 429) return { code: API_CODE.RATE_LIMIT, data: null, err: { message: RATE_LIMIT_MESSAGE } };
   if (!source) return null;
-  return { code: API_CODE.SERVER, data: null, err: { msg: SERVER_UNAVAILABLE_MESSAGE } };
+  return { code: API_CODE.SERVER, data: null, err: { message: SERVER_UNAVAILABLE_MESSAGE } };
 }
 
 export function normalizeApiJson(status: number, raw: string) {
@@ -44,7 +45,7 @@ export function normalizeApiJson(status: number, raw: string) {
   if (isBusinessEnvelope(parsed)) return null;
   const next: ApiEnvelope | null = status >= 400
     ? failureBody(parsed, status)
-    : { code: API_CODE.OK, data: asApiData(parsed), err: { msg: '' } };
+    : { code: API_CODE.OK, data: asApiData(parsed) };
   if (!next) return null;
   const encoded = JSON.stringify(next);
   return encoded === raw ? null : encoded;

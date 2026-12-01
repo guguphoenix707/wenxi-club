@@ -14,7 +14,7 @@ test('a declared numeric code is wrapped without a catalog lookup', () => {
     assert.equal(normalizeApiJson(400, raw), JSON.stringify({
       code: API_CODE.BUSINESS_RULE,
       data: null,
-      err: { msg: '密码过长' },
+      err: { message: '密码过长' },
     }));
   }
 });
@@ -27,7 +27,7 @@ test('library string codes are not matched in the HTTP layer', () => {
   assert.equal(normalizeApiJson(401, raw), JSON.stringify({
     code: API_CODE.SERVER,
     data: null,
-    err: { msg: SERVER_UNAVAILABLE_MESSAGE },
+    err: { message: SERVER_UNAVAILABLE_MESSAGE },
   }));
 });
 
@@ -43,7 +43,7 @@ test('rate limit responses use 40009', () => {
   assert.equal(normalizeApiJson(429, raw), JSON.stringify({
     code: API_CODE.RATE_LIMIT,
     data: null,
-    err: { msg: RATE_LIMIT_MESSAGE },
+    err: { message: RATE_LIMIT_MESSAGE },
   }));
 });
 
@@ -51,12 +51,12 @@ test('successful auth JSON is wrapped with code 0', () => {
   assert.equal(normalizeApiJson(200, 'null'), JSON.stringify({
     code: API_CODE.OK,
     data: null,
-    err: { msg: '' },
+
   }));
   assert.equal(normalizeApiJson(200, JSON.stringify({ url: 'https://example.com' })), JSON.stringify({
     code: API_CODE.OK,
     data: { url: 'https://example.com' },
-    err: { msg: '' },
+
   }));
 });
 
@@ -64,7 +64,7 @@ test('an envelope that is already normalized is left unchanged', () => {
   const raw = JSON.stringify({
     code: API_CODE.SERVER,
     data: null,
-    err: { msg: SERVER_UNAVAILABLE_MESSAGE },
+    err: { message: SERVER_UNAVAILABLE_MESSAGE },
   });
   assert.equal(normalizeApiJson(500, raw), null);
 });
@@ -85,7 +85,7 @@ test('get-session without a cookie is an empty success', async (t) => {
   assert.deepEqual(await response.json(), {
     code: API_CODE.OK,
     data: null,
-    err: { msg: '' },
+
   });
 });
 
@@ -104,7 +104,7 @@ test('sign-in validation errors leave the server as a business failure', async (
   assert.deepEqual(await response.json(), {
     code: API_CODE.BAD_REQUEST,
     data: null,
-    err: { msg: '请求参数不正确' },
+    err: { message: '请求参数不正确' },
   });
 });
 
@@ -113,7 +113,7 @@ test('exception mapping handles non-errors and preserves authorization status', 
   for (const error of [null, undefined, 'failure', new Error('private database details')]) {
     assert.deepEqual(httpFailure(error, '/api/cards/list'), {
       status: 500,
-      envelope: { code: API_CODE.SERVER, data: null, err: { msg: '服务暂时不可用，请稍后重试' } },
+      envelope: { code: API_CODE.SERVER, data: null, err: { message: '服务暂时不可用，请稍后重试' } },
     });
   }
   for (const [exception, status, message] of [
@@ -121,8 +121,14 @@ test('exception mapping handles non-errors and preserves authorization status', 
     [new ForbiddenException(), 403, '暂无权限'],
   ] as const) {
     assert.deepEqual(httpFailure(exception, '/api/cards/list'), {
-      status, envelope: { code: API_CODE.NOT_OPEN, data: null, err: { msg: message } },
+      status, envelope: { code: API_CODE.NOT_OPEN, data: null, err: { message } },
     });
   }
-  assert.equal(httpFailure(null, '/api/auth/get-session').envelope.err.msg, SERVER_UNAVAILABLE_MESSAGE);
+  assert.equal(httpFailure(null, '/api/auth/get-session').envelope.err.message, SERVER_UNAVAILABLE_MESSAGE);
+});
+
+
+test('successful envelopes without err are not wrapped again', () => {
+  const raw = JSON.stringify({ code: 0, data: { total: 1 } });
+  assert.equal(normalizeApiJson(200, raw), null);
 });

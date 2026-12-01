@@ -22,13 +22,13 @@ export type ApiData =
 export type ApiEnvelope<T = ApiData> = {
   code: number;
   data: T;
-  err: { msg: string };
+  err?: { message: string };
 };
 
 export function successEnvelope<T extends ApiData>(data: T): ApiEnvelope<T> {
-  return { code: API_CODE.OK, data, err: { msg: '' } };
+  return { code: API_CODE.OK, data };
 }
 
-export function errorEnvelope(code: number, message: string): ApiEnvelope<null> {
-  return { code, data: null, err: { msg: message } };
+export function errorEnvelope(code: number, message: string) {
+  return { code, data: null, err: { message } };
 }

@@ -3,7 +3,8 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import { API_CODE, SERVER_UNAVAILABLE_MESSAGE, errorEnvelope } from '../api/error-messages.ts';
 import { isAppError } from '../app-error.ts';
 
-const CARD_SAVE_FAILED_MESSAGE = '题目保存失败，请稍后重试';
+const REQUEST_FAILED_MESSAGE = '服务暂时不可用，请稍后重试';
+const METHOD_ORDER = ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'];
 
 type FastifyErrorLike = {
   code?: string;
@@ -13,19 +14,25 @@ type FastifyErrorLike = {
 
 @Catch()
 export class ApiExceptionFilter implements ExceptionFilter {
+  constructor(private readonly routes: ReadonlyMap<string, ReadonlySet<string>> = new Map()) {}
+
   catch(exception: unknown, host: ArgumentsHost) {
     const http = host.switchToHttp();
     const reply = http.getResponse<FastifyReply>();
     const request = http.getRequest<FastifyRequest>();
     if (reply.sent) return;
-    const failure = httpFailure(exception, request.url ?? '');
+    const path = request.url.split('?')[0] ?? '';
+    const methods = this.routes.get(path);
+    if (exception instanceof HttpException && exception.getStatus() === 404
+      && methods && !methods.has(request.method)) {
+      reply.header('Allow', METHOD_ORDER.filter((method) => methods.has(method)).join(', '));
+      reply.status(405).send(errorEnvelope(API_CODE.BAD_REQUEST, '请求方法不支持'));
+      return;
+    }
+    const failure = httpFailure(exception, path);
     if (failure.status >= 500 && !isAppError(exception)) logFailure(reply, exception);
     reply.status(failure.status).send(failure.envelope);
   }
-}
-
-export function httpFailure(exception: unknown, url: string) {
-  return describeFailure(exception, url);
 }
 
 function logFailure(reply: FastifyReply, exception: unknown) {
@@ -35,11 +42,11 @@ function logFailure(reply: FastifyReply, exception: unknown) {
   console.error('Request failed:', requestId, message);
 }
 
-function describeFailure(exception: unknown, url: string) {
+export function httpFailure(exception: unknown, url: string) {
   if (isAppError(exception)) {
     return { status: exception.status, envelope: errorEnvelope(exception.code, exception.message) };
   }
-  const fastifyError = exception as FastifyErrorLike;
+  const fastifyError: FastifyErrorLike = exception && typeof exception === 'object' ? exception : {};
   if (fastifyError.code === 'FST_ERR_CTP_BODY_TOO_LARGE' || fastifyError.statusCode === 413) {
     return { status: 413, envelope: errorEnvelope(API_CODE.BAD_REQUEST, '请求内容过大') };
   }
@@ -48,6 +55,9 @@ function describeFailure(exception: unknown, url: string) {
   }
   if (exception instanceof HttpException) {
     const status = exception.getStatus();
+    if (status === 401 || status === 403) {
+      return { status, envelope: errorEnvelope(API_CODE.NOT_OPEN, status === 401 ? '请先登录' : '暂无权限') };
+    }
     if (status === 404) return { status, envelope: errorEnvelope(API_CODE.SERVER, '接口不存在') };
     if (status === 405) return { status, envelope: errorEnvelope(API_CODE.BAD_REQUEST, '请求方法不支持') };
     if (status === 413) return { status, envelope: errorEnvelope(API_CODE.BAD_REQUEST, '请求内容过大') };
@@ -55,6 +65,6 @@ function describeFailure(exception: unknown, url: string) {
       return { status: 400, envelope: errorEnvelope(API_CODE.BAD_REQUEST, '请求参数不正确') };
     }
   }
-  const message = url.startsWith('/api/auth') ? SERVER_UNAVAILABLE_MESSAGE : CARD_SAVE_FAILED_MESSAGE;
+  const message = (url === '/api/auth' || url.startsWith('/api/auth/')) ? SERVER_UNAVAILABLE_MESSAGE : REQUEST_FAILED_MESSAGE;
   return { status: 500, envelope: errorEnvelope(API_CODE.SERVER, message) };
 }

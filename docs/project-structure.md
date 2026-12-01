@@ -10,9 +10,9 @@
 - frontend/src/lib/api：前端 HTTP 边界。
 - backend/app/http：Nest 应用启动、依赖标记和统一错误响应。
 - backend/app/common：健康检查。
-- backend/app/cards：卡片 HTTP 入口。
+- backend/app/cards：卡片 HTTP 入口及模块内依赖装配。
 - backend/app/api：响应信封和第三方错误改写，不承载路由。
-- backend/app/auth：Better Auth 配置、Fastify 上的 `/api/auth`、会话守卫、邮箱验证码注册、微信资料映射与会话策略。
+- backend/app/auth：AuthModule 负责认证依赖装配和运行时回收，包含 Better Auth 配置、Fastify 上的 `/api/auth`、会话守卫、邮箱验证码注册、微信资料映射与会话策略。
 - backend/app/mail：事务邮件。五项腾讯云 SES 配置齐全时发信，否则本地写日志。
 - backend/app/service：业务编排。
 - backend/app/repository：通过 Prisma 访问业务数据库。
@@ -25,7 +25,7 @@
 - eval：AI 评估。
 - scripts：本地开发进程管理。
 
-采用 npm workspaces，根目录维护唯一 package-lock.json。应用使用 Vite + React Router SPA，不依赖 Next.js、vinext、Sites 托管元数据或 Cloudflare 构建插件。产品介绍页以后独立在构建时生成静态 HTML。前后端通过 HTTP 隔离，不为占位模块引入 shared 包、ORM 或模型 SDK。
+采用 npm workspaces，根目录维护唯一 package-lock.json。应用使用 Vite + React Router SPA，不依赖 Next.js、vinext、Sites 托管元数据或 Cloudflare 构建插件。产品介绍页以后独立在构建时生成静态 HTML。前后端通过 HTTP 隔离，不为占位模块引入 shared 包或模型 SDK。业务数据使用 Prisma，结构变更统一通过 SQL 迁移。
 
 开发与本地预览由 Vite 代理 `/api`；生产环境托管 frontend/dist，由 Web 服务器代理 API 并配置页面路径回退，独立运行 Node.js 后端。
 

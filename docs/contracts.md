@@ -4,7 +4,7 @@
 
 ## 响应
 
-应用 JSON 统一为 `code`、`data`、`err.msg`。`code` 为 0 表示成功，`data` 是调用方要消费的数据，`err.msg` 为空。`code` 非 0 表示不成功，`data` 为 null，`err.msg` 是给用户看的文案。文案由服务端给出，客户端不按 `code` 另备文案表。
+应用 JSON 包含 `code`、`data` 和可选的 `err`；错误文案使用 `err.message`。`code` 为 0 表示成功，`data` 是调用方要消费的数据，不返回 `err`。`code` 非 0 表示不成功，`data` 为 null，`err.message` 是给用户看的文案。文案由服务端给出，客户端不按 `code` 另备文案表。
 
 同一次请求的标识只放在响应头 `X-Request-Id`，不写入 JSON。由本服务直接返回的 JSON 带 `Cache-Control: no-store`。
 

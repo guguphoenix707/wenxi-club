@@ -104,7 +104,7 @@ test('create card requires a session and stores only the session user', async (t
     JSON.stringify({ title: '闭包是什么', userId: 'user-1' }),
   );
   assert.equal(denied.status, 401);
-  assert.deepEqual(await denied.json(), { code: API_CODE.NOT_OPEN, data: null, err: { msg: '请先登录' } });
+  assert.deepEqual(await denied.json(), { code: API_CODE.NOT_OPEN, data: null, err: { message: '请先登录' } });
 
   const created = await post(url, JSON.stringify({
     title: '闭包是什么',
@@ -124,7 +124,7 @@ test('create card requires a session and stores only the session user', async (t
       tags: ['高频'],
       version: 1,
     },
-    err: { msg: '' },
+
   });
   assert.equal(cards.saved[0]?.userId, 'user-1');
   assert.equal(cards.saved.length, 1);
@@ -137,11 +137,11 @@ test('invalid card requests stay client errors', async (t) => {
   });
   const blank = await post(url, JSON.stringify({ title: '  \n  ' }));
   assert.equal(blank.status, 422);
-  assert.deepEqual(await blank.json(), { code: API_CODE.BUSINESS_RULE, data: null, err: { msg: '请填写题目' } });
+  assert.deepEqual(await blank.json(), { code: API_CODE.BUSINESS_RULE, data: null, err: { message: '请填写题目' } });
 
   const malformed = await post(url, '{');
   assert.equal(malformed.status, 400);
-  assert.deepEqual(await malformed.json(), { code: API_CODE.BAD_REQUEST, data: null, err: { msg: '请求参数不正确' } });
+  assert.deepEqual(await malformed.json(), { code: API_CODE.BAD_REQUEST, data: null, err: { message: '请求参数不正确' } });
 
   const wrongType = await post(url, JSON.stringify({ tags: '高频' }));
   assert.equal(wrongType.status, 400);
@@ -152,15 +152,15 @@ test('invalid card requests stay client errors', async (t) => {
     body: '题',
   });
   assert.equal(text.status, 400);
-  assert.deepEqual(await text.json(), { code: API_CODE.BAD_REQUEST, data: null, err: { msg: '请求参数不正确' } });
+  assert.deepEqual(await text.json(), { code: API_CODE.BAD_REQUEST, data: null, err: { message: '请求参数不正确' } });
 
   const foreign = await post(url, JSON.stringify({ title: '题' }), { origin: 'https://evil.example' });
   assert.equal(foreign.status, 400);
-  assert.deepEqual(await foreign.json(), { code: API_CODE.BAD_REQUEST, data: null, err: { msg: '请求来源不正确' } });
+  assert.deepEqual(await foreign.json(), { code: API_CODE.BAD_REQUEST, data: null, err: { message: '请求来源不正确' } });
 
   const oversized = await post(url, JSON.stringify({ title: '题'.repeat(20_000) }));
   assert.equal(oversized.status, 413);
-  assert.deepEqual(await oversized.json(), { code: API_CODE.BAD_REQUEST, data: null, err: { msg: '请求内容过大' } });
+  assert.deepEqual(await oversized.json(), { code: API_CODE.BAD_REQUEST, data: null, err: { message: '请求内容过大' } });
 
   const method = await fetch(`${url}/api/cards`);
   assert.equal(method.status, 405);
@@ -179,7 +179,7 @@ test('a repeated question is rejected and a disabled account cannot save', async
   assert.deepEqual(await second.json(), {
     code: API_CODE.BUSINESS_RULE,
     data: null,
-    err: { msg: '这道题已经在题库里了' },
+    err: { message: '这道题已经在题库里了' },
   });
   const otherCase = await post(url, JSON.stringify({ title: '同一道题 ' }));
   assert.equal(otherCase.status, 422);
@@ -190,14 +190,14 @@ test('a repeated question is rejected and a disabled account cannot save', async
   });
   const blocked = await post(disabled, JSON.stringify({ title: '停用账号的题' }));
   assert.equal(blocked.status, 401);
-  assert.deepEqual(await blocked.json(), { code: API_CODE.NOT_OPEN, data: null, err: { msg: '账号已停用' } });
+  assert.deepEqual(await blocked.json(), { code: API_CODE.NOT_OPEN, data: null, err: { message: '账号已停用' } });
 });
 
 test('cards are unavailable until login is configured', async (t) => {
   const url = await listen(t, {});
   const response = await post(url, JSON.stringify({ title: '题' }));
   assert.equal(response.status, 503);
-  assert.deepEqual(await response.json(), { code: API_CODE.NOT_OPEN, data: null, err: { msg: '登录服务未配置' } });
+  assert.deepEqual(await response.json(), { code: API_CODE.NOT_OPEN, data: null, err: { message: '登录服务未配置' } });
 });
 
 test('creating a card stores the card and its review state together', async () => {
@@ -365,7 +365,7 @@ test('list requires a session, ignores client userId and returns the list envelo
   const response = await request(url, { userId: 'someone-else' });
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
-    code: 0, data: { items: [], page: 1, pageSize: 20, total: 0 }, err: { msg: '' },
+    code: 0, data: { items: [], page: 1, pageSize: 20, total: 0 },
   });
   assert.equal((await request(url, { pageSize: 101 })).status, 400);
   const signedOut = await listen(t, coreAuthEnv, { readUserId: async () => null, cards: repository });
@@ -383,6 +383,6 @@ test('unexpected list failures use the common error response', async (t) => {
   assert.equal(response.status, 500);
   assert.ok(response.headers.get('x-request-id'));
   assert.deepEqual(await response.json(), {
-    code: API_CODE.SERVER, data: null, err: { msg: '服务暂时不可用，请稍后重试' },
+    code: API_CODE.SERVER, data: null, err: { message: '服务暂时不可用，请稍后重试' },
   });
 });
