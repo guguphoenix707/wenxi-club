@@ -59,3 +59,12 @@ test('Swagger exposes the card request and list response schemas', async (t) => 
     assert.ok(responses?.['422']);
   }
 });
+
+test('production does not expose Swagger UI or document endpoints', async (t) => {
+  const base = await listen(t, { NODE_ENV: 'production' });
+  for (const path of ['/api/docs', '/api/docs-json', '/api/docs-yaml', '/api/docs/swagger-ui-init.js']) {
+    const response = await fetch(`${base}${path}`);
+    assert.equal(response.status, 404, path);
+  }
+  assert.equal((await fetch(`${base}/api/health`)).status, 200);
+});

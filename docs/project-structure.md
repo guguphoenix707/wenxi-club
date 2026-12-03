@@ -30,3 +30,5 @@
 开发与本地预览由 Vite 代理 `/api`；生产环境托管 frontend/dist，由 Web 服务器代理 API 并配置页面路径回退，独立运行 Node.js 后端。
 
 根 src/index.ts 是初始化前的 IDE 示例，保留但不参与当前构建，可在确认后删除。
+
+环境仅分 Dev 与生产，分别使用 `.env.development` / `.env.production`（前端私有覆盖用对应 `.local`）。本地、测试与预览归 Dev；服务器归生产。Dev CI 与 Production 发布流水线分开，生产仅在默认分支验证通过后发布。具体命令见根 README。

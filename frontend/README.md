@@ -25,7 +25,7 @@ React 19 + TypeScript + Vite + React Router SPA。`src/main.tsx` 是浏览器入
 
 ## 本地运行
 
-根目录 `npm run dev:frontend`；前端默认 3000 端口。复制 `.env.example` 为 `.env.local` 可配置 `API_ORIGIN`（默认 `http://127.0.0.1:3001`）。开发与本地预览时，Vite 将同源 `/api` 请求转发至后端。`API_ORIGIN` 只供 Vite 进程使用，不注入浏览器；修改后重启开发或预览进程即可。
+根目录 `npm run dev:frontend`；前端默认 3000 端口。复制 `.env.development.example` 为 `.env.development.local` 可配置 `API_ORIGIN`（默认 `http://127.0.0.1:3001`）。开发与本地预览时，Vite 将同源 `/api` 请求转发至后端。`API_ORIGIN` 只供 Vite 进程使用，不注入浏览器；修改后重启开发或预览进程即可。
 
 `npm run build -w frontend` 生成 `frontend/dist`；根目录 `npm run preview`（或兼容命令 `npm start`）仅用于本地预览，需要另行启动后端。Vite 预览服务器不作为生产服务器。
 
@@ -59,3 +59,5 @@ server {
 ```
 
 产品介绍页以后独立生成静态 HTML 并部署到公开地址，不与应用路由耦合。
+
+本地构建及预览使用 `development` mode；服务器构建使用根目录 `npm run build:production`（`production` mode），可选配置见 `.env.production.example`。真实配置文件不提交；不向前端配置写入私密凭证。

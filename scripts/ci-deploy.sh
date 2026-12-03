@@ -21,11 +21,12 @@ if [ -n "${SSH_KNOWN_HOSTS:-}" ]; then
   ssh_opts+=(-o StrictHostKeyChecking=yes)
 fi
 
-ssh "${ssh_opts[@]}" "${SSH_USER}@${SSH_HOST}" "mkdir -p '${DEPLOY_PATH}'"
+ssh "${ssh_opts[@]}" "${SSH_USER}@${SSH_HOST}" "mkdir -p '${DEPLOY_PATH}'; if [ ! -f '${DEPLOY_PATH}/backend/.env.production' ] && [ -f '${DEPLOY_PATH}/backend/.env' ]; then mv '${DEPLOY_PATH}/backend/.env' '${DEPLOY_PATH}/backend/.env.production'; fi"
 
 rsync -az --delete \
-  --filter 'protect backend/.env' \
-  --include '**/.env.example' \
+  --filter 'protect backend/.env.production' \
+  --include '**/.env.development.example' \
+  --include '**/.env.production.example' \
   --exclude '**/.env' \
   --exclude '**/.env.*' \
   --exclude '.git/' \

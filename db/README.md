@@ -8,11 +8,13 @@ PostgreSQL 16。`migrations/` 放版本化 SQL，`seeds/` 放脱敏开发数据�
 npm run db:up
 ```
 
-复制 `backend/.env.example` 为 `backend/.env` 后执行迁移：
+复制 `backend/.env.development.example` 为 `backend/.env.development` 后执行迁移：
 
 ```sh
 npm run db:migrate
 ```
+
+服务器仅使用 `backend/.env.production`，执行 `npm run db:migrate:production`；不能用 Dev 迁移命令操作生产库。
 
 脚本按文件名顺序执行 `db/migrations/*.sql`，并在 `schema_migrations` 记录已执行版本。已有 Better Auth 四张表，以及单题添加使用的 `cards`、`card_review_states`。`user_settings` 和 `review_logs` 尚未建立。
 

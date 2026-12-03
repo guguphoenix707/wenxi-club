@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 在腾讯云 Ubuntu 上执行一次：sudo bash deploy/bootstrap.sh
-# 安装 Node.js 24、Nginx、PostgreSQL，并写入 backend/.env。已有 .env 时不会覆盖。
+# 安装 Node.js 24、Nginx、PostgreSQL，并写入 backend/.env.production。已有生产配置时不会覆盖。
 set -euo pipefail
 
 if [ "$(id -u)" -ne 0 ]; then
@@ -39,12 +39,16 @@ fi
 
 install -d -o "$deploy_user" -g "$deploy_user" -m 755 /srv/wenxi-club
 if [ "$repo_root" != /srv/wenxi-club ]; then
-  rsync -a --exclude '.git/' --exclude 'node_modules/' --exclude 'backend/.env' \
+  rsync -a --exclude '.git/' --exclude 'node_modules/' --include '**/.env.*.example' --exclude '**/.env' --exclude '**/.env.*' \
     "${repo_root}/" /srv/wenxi-club/
   chown -R "$deploy_user:$deploy_user" /srv/wenxi-club
 fi
 
-if [ ! -f /srv/wenxi-club/backend/.env ]; then
+if [ ! -f /srv/wenxi-club/backend/.env.production ] && [ -f /srv/wenxi-club/backend/.env ]; then
+  mv /srv/wenxi-club/backend/.env /srv/wenxi-club/backend/.env.production
+fi
+
+if [ ! -f /srv/wenxi-club/backend/.env.production ]; then
   db_password="$(openssl rand -hex 24)"
   auth_secret="$(openssl rand -base64 48 | tr -d '\n')"
   public_origin="${PUBLIC_ORIGIN:-https://wenxi-club.top}"
@@ -61,7 +65,8 @@ END
 SQL
   sudo -u postgres psql -v ON_ERROR_STOP=1 -tc "SELECT 1 FROM pg_database WHERE datname = 'wenxi'" | grep -q 1 \
     || sudo -u postgres psql -v ON_ERROR_STOP=1 -c "CREATE DATABASE wenxi OWNER wenxi"
-  cat > /srv/wenxi-club/backend/.env <<EOF
+  cat > /srv/wenxi-club/backend/.env.production <<EOF
+NODE_ENV=production
 HOST=127.0.0.1
 PORT=3001
 DATABASE_URL=postgres://wenxi:${db_password}@127.0.0.1:5432/wenxi
@@ -76,9 +81,9 @@ TENCENT_SES_REGION=
 TENCENT_SES_TEMPLATE_ID=
 MAIL_FROM=
 EOF
-  chown "$deploy_user:$deploy_user" /srv/wenxi-club/backend/.env
-  chmod 600 /srv/wenxi-club/backend/.env
-  echo "已写入 /srv/wenxi-club/backend/.env，浏览器地址是 ${public_origin}。"
+  chown "$deploy_user:$deploy_user" /srv/wenxi-club/backend/.env.production
+  chmod 600 /srv/wenxi-club/backend/.env.production
+  echo "已写入 /srv/wenxi-club/backend/.env.production，浏览器地址是 ${public_origin}。"
 fi
 
 sed "s/__USER__/${deploy_user}/g" /srv/wenxi-club/deploy/wenxi-api.service > /etc/systemd/system/wenxi-api.service

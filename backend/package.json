@@ -4,13 +4,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "npm run prisma:generate && tsx watch --env-file-if-exists=.env app/server.ts",
+    "dev": "npm run prisma:generate && NODE_ENV=development tsx watch --env-file-if-exists=.env.development app/server.ts",
     "build": "npm run prisma:generate && tsc -p tsconfig.build.json",
-    "start": "node --env-file-if-exists=.env dist/server.js",
+    "start": "NODE_ENV=development node --env-file-if-exists=.env.development dist/server.js",
     "lint": "eslint .",
     "typecheck": "npm run prisma:generate && tsc --noEmit",
-    "test": "npm run prisma:generate && node --import tsx --test tests/*.test.ts",
-    "prisma:generate": "prisma generate"
+    "test": "npm run prisma:generate && NODE_ENV=development node --import tsx --test tests/*.test.ts",
+    "prisma:generate": "prisma generate",
+    "start:production": "NODE_ENV=production node --env-file=.env.production dist/server.js"
   },
   "dependencies": {
     "@better-auth/core": "^1.7.14",

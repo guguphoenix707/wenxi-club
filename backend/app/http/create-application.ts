@@ -59,27 +59,29 @@ export async function createApplication(
     }
   });
   app.useGlobalFilters(new ApiExceptionFilter(methodsFor));
-  const document = SwaggerModule.createDocument(
-    app,
-    new DocumentBuilder()
-      .setTitle('温习社 API')
-      .setVersion('1')
-      .addCookieAuth('better-auth.session_token', { type: 'apiKey', in: 'cookie' }, 'session')
-      .build(),
-    {
-      extraModels: [
-        OtpRequestDto,
-        RegisterRequestDto,
-        PasswordRequestDto,
-        AuthLoginResponseDto,
-        AuthSessionResponseDto,
-        ErrorResponseDto,
-        NullSuccessResponseDto,
-      ],
-    },
-  );
-  addAuthEndpoints(document);
-  SwaggerModule.setup('api/docs', app, document);
+  if (env.NODE_ENV !== 'production') {
+    const document = SwaggerModule.createDocument(
+      app,
+      new DocumentBuilder()
+        .setTitle('温习社 API')
+        .setVersion('1')
+        .addCookieAuth('better-auth.session_token', { type: 'apiKey', in: 'cookie' }, 'session')
+        .build(),
+      {
+        extraModels: [
+          OtpRequestDto,
+          RegisterRequestDto,
+          PasswordRequestDto,
+          AuthLoginResponseDto,
+          AuthSessionResponseDto,
+          ErrorResponseDto,
+          NullSuccessResponseDto,
+        ],
+      },
+    );
+    addAuthEndpoints(document);
+    SwaggerModule.setup('api/docs', app, document);
+  }
   await app.init();
   return app;
 }

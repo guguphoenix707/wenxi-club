@@ -1,5 +1,5 @@
 import { ApiProperty, getSchemaPath, type OpenAPIObject } from '@nestjs/swagger';
-import { ErrorResponseDto, SuccessEnvelopeDto, successResponseSchema } from '../api/response-docs.ts';
+import { ErrorResponseDto, SuccessEnvelopeDto, NullSuccessResponseDto } from '../api/response-docs.ts';
 
 export class OtpRequestDto {
   @ApiProperty({ type: String, format: 'email' }) email!: string;
@@ -28,6 +28,13 @@ export class AuthSessionDto {
   @ApiProperty({ type: AuthUserDto }) user!: AuthUserDto;
 }
 
+export class AuthLoginResponseDto extends SuccessEnvelopeDto {
+  @ApiProperty({ type: AuthLoginDto }) data!: AuthLoginDto;
+}
+export class AuthSessionResponseDto extends SuccessEnvelopeDto {
+  @ApiProperty({ type: AuthSessionDto, nullable: true }) data!: AuthSessionDto | null;
+}
+
 // These endpoints belong to Better Auth, so Nest cannot discover them.
 export function addAuthEndpoints(document: OpenAPIObject) {
   for (const [path, model, summary] of [
@@ -48,19 +55,13 @@ export function addAuthEndpoints(document: OpenAPIObject) {
             description: '请求成功',
             content: {
               'application/json': {
-                schema:
-                  path === '/email-otp/send-verification-otp'
-                    ? {
-                        allOf: [
-                          { $ref: getSchemaPath(SuccessEnvelopeDto) },
-                          {
-                            type: 'object',
-                            required: ['data'],
-                            properties: { data: { type: 'object', nullable: true, example: null } },
-                          },
-                        ],
-                      }
-                    : successResponseSchema(AuthLoginDto),
+                schema: {
+                  $ref: getSchemaPath(
+                    path === '/email-otp/send-verification-otp'
+                      ? NullSuccessResponseDto
+                      : AuthLoginResponseDto,
+                  ),
+                },
               },
             },
           },
@@ -87,18 +88,7 @@ export function addAuthEndpoints(document: OpenAPIObject) {
           description: 'data 为会话或 null',
           content: {
             'application/json': {
-              schema: {
-                allOf: [
-                  { $ref: getSchemaPath(SuccessEnvelopeDto) },
-                  {
-                    type: 'object',
-                    required: ['data'],
-                    properties: {
-                      data: { allOf: [{ $ref: getSchemaPath(AuthSessionDto) }], nullable: true },
-                    },
-                  },
-                ],
-              },
+              schema: { $ref: getSchemaPath(AuthSessionResponseDto) },
             },
           },
         },

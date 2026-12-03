@@ -6,6 +6,10 @@ cp /srv/wenxi-club/deploy/nginx.conf /etc/nginx/sites-available/wenxi.conf
 ln -sfn /etc/nginx/sites-available/wenxi.conf /etc/nginx/sites-enabled/wenxi.conf
 rm -f /etc/nginx/sites-enabled/default
 nginx -t
+api_user="$(systemctl show wenxi-api --property=User --value)"
+: "${api_user:?wenxi-api service user is required}"
+sed "s/__USER__/${api_user}/g" /srv/wenxi-club/deploy/wenxi-api.service > /etc/systemd/system/wenxi-api.service
+systemctl daemon-reload
 systemctl restart wenxi-api
 
 ready=0

@@ -4,6 +4,7 @@ set -euo pipefail
 
 cd "${DEPLOY_PATH:-/srv/wenxi-club}"
 
+export NODE_ENV=production
 npm ci --omit=dev
-npm run db:migrate
+npm run db:migrate:production
 sudo -n /usr/bin/bash /srv/wenxi-club/deploy/activate.sh

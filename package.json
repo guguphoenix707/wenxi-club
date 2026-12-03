@@ -22,7 +22,10 @@
     "test": "npm run test -w backend",
     "check": "npm run lint && npm run typecheck && npm test",
     "db:up": "docker compose up -d",
-    "db:migrate": "node --env-file-if-exists=backend/.env db/migrate.mjs"
+    "db:migrate": "NODE_ENV=development node --env-file-if-exists=backend/.env.development db/migrate.mjs",
+    "build:production": "npm run build:production -w frontend && npm run build -w backend",
+    "start:production": "npm run start:production -w backend",
+    "db:migrate:production": "NODE_ENV=production node --env-file=backend/.env.production db/migrate.mjs"
   },
   "devDependencies": {
     "@eslint/js": "9.39.4",

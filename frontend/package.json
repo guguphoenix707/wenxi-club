@@ -4,11 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
+    "dev": "vite --mode development",
+    "build": "tsc --noEmit && vite build --mode development",
+    "preview": "vite preview --mode development",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:production": "tsc --noEmit && vite build --mode production"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
